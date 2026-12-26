@@ -23,6 +23,8 @@ The checks are on the server, so hiding a button in the page is never the only p
 | `src/middleware/` | Sign-in and role check, validation, errors |
 | `src/services/` | Work that touches several records ([jobs and stock](jobs-and-stock.md), settings, change messages) |
 | `src/models/` | The collections ([database](database.md)) |
+| `src/scheduler/` | The scheduling algorithm and the live scheduler that runs it: the working-time clock, the queue, ready times and questions to mechanics ([algorithm](algorithm.md), [live scheduler](live-scheduler.md)) |
+| `src/simulator/` | Compares four algorithms on the same made-up weeks ([algorithm](algorithm.md)) |
 | `src/seed/` | `npm run seed` |
 
 `src/app.js` builds the app and `src/index.js` starts listening, so tests can use the app

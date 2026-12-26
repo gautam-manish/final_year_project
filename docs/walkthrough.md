@@ -131,6 +131,19 @@ To throw the data away and load the demo again:
 npm run seed -- --reset
 ```
 
+### Get new code later
+
+Stop `npm run dev` first: setup deletes `node_modules` and installs it again. Your
+`server/.env` is kept.
+
+```bash
+git pull
+```
+
+```bash
+npm run setup
+```
+
 ### Run the tests
 
 The database must be running. The tests use their own database, so your data stays.
