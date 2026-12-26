@@ -1,0 +1,65 @@
+@import 'tailwindcss';
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow-semi-condensed/latin-500.css';
+@import '@fontsource/barlow-semi-condensed/latin-600.css';
+
+@theme {
+  /* Tailwind's own colours are switched off, so a page can only use these. */
+  --color-*: initial;
+  --color-ink: #1a211e;
+  --color-muted: #5b6660;
+  --color-line: #dde2df;
+  --color-edge: #84908a;
+  --color-paper: #ffffff;
+  --color-ground: #f5f7f6;
+  --color-brand: #1e5945;
+  --color-brand-dark: #164434;
+  --color-brand-soft: #e6efeb;
+  --color-amber: #9a6200;
+  --color-amber-soft: #f8f0e0;
+  --color-danger: #a6291f;
+
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-condensed: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
+
+  --radius-*: initial;
+  --radius: 4px;
+}
+
+@layer base {
+  body {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-size: 15px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  dialog::backdrop {
+    background: rgb(26 33 30 / 0.45);
+  }
+}
+
+@layer utilities {
+  /* The words "Loading" appear only when an answer is slow, so quick pages do not flicker. */
+  .appear-late {
+    animation: appear 0.15s 0.4s both;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

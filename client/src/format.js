@@ -1,0 +1,36 @@
+// Every date and time is shown in the garage's own time, wherever the browser is.
+const GARAGE_TIME = { timeZone: 'Asia/Kathmandu' };
+
+const timeFormat = new Intl.DateTimeFormat('en-GB', { ...GARAGE_TIME, hour: '2-digit', minute: '2-digit' });
+const dayFormat = new Intl.DateTimeFormat('en-GB', { ...GARAGE_TIME, weekday: 'short', day: 'numeric', month: 'short' });
+const dateFormat = new Intl.DateTimeFormat('en-GB', { ...GARAGE_TIME, day: 'numeric', month: 'short', year: 'numeric' });
+const moneyFormat = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2 });
+
+export function formatTime(date) {
+  return timeFormat.format(new Date(date));
+}
+
+export function formatDate(date) {
+  return dateFormat.format(new Date(date));
+}
+
+// "14:30" today, "Sun 27 Dec, 14:30" on any other day.
+export function formatWhen(date) {
+  const day = dayFormat.format(new Date(date));
+  return day === dayFormat.format(new Date()) ? formatTime(date) : `${day.replace(',', '')}, ${formatTime(date)}`;
+}
+
+// 95 becomes "1 h 35 min".
+export function formatMinutes(minutes) {
+  const total = Math.round(minutes);
+  const hours = Math.floor(total / 60);
+  const rest = total % 60;
+  if (hours === 0) return `${rest} min`;
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}
+
+export function formatMoney(paisa) {
+  return `Rs ${moneyFormat.format(paisa / 100)}`;
+}
+
+export const VEHICLE_TYPES = { BIKE: 'Bike', CAR: 'Car' };
