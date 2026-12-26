@@ -8,6 +8,7 @@ import { announceChange } from './changes.js';
 import { requireSkilledMechanic } from './jobQuote.js';
 import { loadJob } from './jobs.js';
 import { moveJob, requireStatus } from './jobStatus.js';
+import { learnFromJob } from './learning.js';
 import { consumeParts } from './reservation.js';
 import { getSettings } from './settings.js';
 import { retryWaitingJobs } from './waitingJobs.js';
@@ -70,6 +71,7 @@ export async function completeJob(jobId, mechanicId, usedParts, now) {
     finishWork(found, { mechanicId, now, settings });
     return found.save({ session });
   });
+  await learnFromJob(job, settings);
   // Parts that were reserved but not used are free again.
   await retryWaitingJobs(mechanicId, now);
   await announceChange('job done');

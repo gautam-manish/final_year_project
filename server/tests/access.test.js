@@ -29,6 +29,11 @@ const MANAGER_ONLY = [
   ['get', `/api/parts/${ID}/movements`],
   ['get', '/api/settings'],
   ['put', '/api/settings'],
+  ['get', '/api/bills'],
+  ['post', '/api/bills'],
+  ['get', `/api/bills/${ID}`],
+  ['post', `/api/bills/${ID}/pay`],
+  ['get', '/api/dashboard'],
 ];
 // The manager does not do the mechanic's work.
 const MECHANIC_ONLY = ['start', 'done', 'diagnosis'].map((action) => [
