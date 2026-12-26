@@ -36,7 +36,7 @@ export function JobPreview({ body, error, onRegister }) {
 
   return (
     <aside className="border-y border-line bg-paper px-5 py-5 lg:sticky lg:top-7">
-      <h2 className="text-muted">The customer can be told</h2>
+      <h2 className="text-muted">Ready time</h2>
       <div aria-live="polite" className="mt-2 mb-5 min-h-16">
         <PreviewText isComplete={Boolean(body)} {...answer} />
       </div>
