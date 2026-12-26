@@ -4,7 +4,7 @@ import { requireRole } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { Job } from '../models/Job.js';
 import { ROLES } from '../models/User.js';
-import { viewMyWork } from '../scheduler/garageView.js';
+import { viewMyWork } from '../scheduler/myWork.js';
 import { resumeJob } from '../scheduler/pauseAndResume.js';
 import { diagnosisSchema, doneSchema, jobSchema } from '../schemas/jobs.js';
 import { previewJob } from '../services/jobQuote.js';

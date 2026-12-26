@@ -44,19 +44,23 @@ it('10:45 asks once more, without the five minutes, and Ramesh pauses', async ()
   expect((await workOf(garage.ramesh)).prompt.canAskLater).toBe(false);
   expect((await answer(garage.ramesh, 'LATER')).status).toBe(409);
 
-  const { body } = await answer(garage.ramesh, 'PAUSE');
+  const { body } = await answer(garage.ramesh, 'ACCEPT');
   expect(body.current).toMatchObject({ _id: quick._id, status: 'IN_PROGRESS' });
-  expect(body.paused).toMatchObject({ _id: long180._id, workedSoFar: 45, remainingMinutes: 135 });
+  expect(body.paused).toMatchObject({ _id: long180._id, workedMinutes: 45 });
 });
 
-it('shows the paused job in two blocks with the quick job between them', async () => {
-  const { mechanics } = (await garage.manager.get('/api/queue')).body;
-  const lane = mechanics[0].lane.map(({ kind, start, end }) => [kind, start, end]);
-  const from = (kind, start, end) => [kind, time(start).toISOString(), time(end).toISOString()];
-  expect(lane).toEqual([
-    from('WORKED', '10:00', '10:45'),
-    from('RUNNING', '10:45', '11:05'),
-    from('PAUSED', '11:05', '13:20'),
+it('draws the day with the pause under the quick job', async () => {
+  await clock('10:50');
+  const { mechanics, dayStart, dayEnd } = (await garage.manager.get('/api/queue')).body;
+  const iso = (clockTime) => time(clockTime).toISOString();
+  expect([dayStart, dayEnd]).toEqual([iso('09:00'), iso('18:00')]);
+  expect(mechanics[0].paused._id).toBe(long180._id);
+  expect(mechanics[0].bars.map(({ job, kind, from, to }) => [job._id, kind, from, to])).toEqual([
+    [long180._id, 'WORK', iso('10:00'), iso('10:45')],
+    [quick._id, 'WORK', iso('10:45'), iso('10:50')],
+    [long180._id, 'PAUSE', iso('10:45'), iso('11:05')],
+    [quick._id, 'FORECAST', iso('10:50'), iso('11:05')],
+    [long180._id, 'FORECAST', iso('11:05'), iso('13:20')],
   ]);
 });
 
@@ -73,7 +77,7 @@ it('11:20 asks Sita, because Ramesh resumed 15 minutes ago', async () => {
   await clock('11:20');
   await garage.register(15);
   expect((await workOf(garage.ramesh)).prompt).toBeNull();
-  await answer(garage.sita, 'PAUSE');
+  await answer(garage.sita, 'ACCEPT');
   await clock('11:35');
   await press(garage.sita, 'done');
   await press(garage.sita, 'resume');
@@ -102,4 +106,7 @@ it('12:15 to 13:20 finishes everything at the expected times', async () => {
   expect(await jobOf(long180)).toMatchObject({ workedMinutes: 180, pausedMinutes: 20 });
   expect(await jobOf(long120)).toMatchObject({ workedMinutes: 120, pausedMinutes: 15 });
   expect(await jobOf(quick)).toMatchObject({ status: 'DONE', workedMinutes: 20 });
+
+  const { bars } = (await garage.manager.get('/api/queue')).body.mechanics[0];
+  expect(bars.map((bar) => bar.kind)).toEqual(['DONE', 'PAUSE', 'DONE', 'DONE']);
 });

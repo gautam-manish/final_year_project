@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { viewMyWork } from '../scheduler/garageView.js';
+import { viewMyWork } from '../scheduler/myWork.js';
 
 export const myWorkRoutes = Router();
 

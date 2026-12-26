@@ -59,8 +59,8 @@ Where the project differs from [the specification](spec.md), or fills a gap in i
   mechanic is told to carry on. The spec asks for the second check but not for what follows.
 - **The lock is a chain of promises in the server's memory.** The spec asks for a simple in-process
   lock. It means the server must run as one process, which is enough for one garage.
-- **The demo opens the garage day and night.** Working minutes stand still while the garage is
-  closed, so in the evening nothing would happen. The demo says how to change it back.
+- **The demo moves the opening hours to the time it is run.** Working minutes stand still while the
+  garage is closed, so in the evening nothing would happen. The demo says how to change it back.
 
 ## Simulator
 

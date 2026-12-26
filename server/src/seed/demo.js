@@ -30,10 +30,24 @@ async function start(job, date) {
   await startJob(job._id, mechanic, date);
 }
 
+// Working minutes stand still while the garage is closed, and the demo must work at any hour. So
+// the garage opens two hours before now, every day. Just after midnight it is open all day,
+// because the jobs of the demo were then started yesterday.
+function openingHoursAround(date) {
+  const nepal = { timeZone: 'Asia/Kathmandu', hour: '2-digit', hourCycle: 'h23' };
+  const hour = Number(date.toLocaleTimeString('en-GB', nepal));
+  if (hour === 0) return { openTime: '00:00', closeTime: '23:59', closedDays: [] };
+  const clockTime = (hours) => `${String(hours).padStart(2, '0')}:00`;
+  return {
+    openTime: clockTime(Math.max(hour - 2, 0)),
+    closeTime: hour + 7 > 23 ? '23:59' : clockTime(hour + 7),
+    closedDays: [],
+  };
+}
+
 async function createBusyDay() {
-  // Working minutes stand still while the garage is closed. The demo must work at any hour.
   const settings = await getSettings();
-  await settings.set({ openTime: '00:00', closeTime: '23:59', closedDays: [] }).save();
+  await settings.set(openingHoursAround(new Date())).save();
 
   const clutchRepair = await register('BA 12 CHA 5621', 'Clutch repair', minutesAgo(50));
   await start(clutchRepair, minutesAgo(45));
@@ -65,8 +79,8 @@ To show the interruption:
 2. Sign in as Ramesh in another browser. He is asked to pause the clutch repair.
 3. Answer "Pause now", press Done on the puncture, then Resume.
 
-The demo opens the garage day and night, so that it works at any hour.
-The normal opening hours can be set again on the Settings page.`);
+The demo moved the opening hours, so that it works at any time of day.
+The normal hours can be set again on the Settings page.`);
 }
 
 await mongoose.disconnect();

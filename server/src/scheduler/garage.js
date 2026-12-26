@@ -9,7 +9,7 @@ import { toWorkingMinutes } from './clock.js';
 const JOB_FIELDS = `jobNumber type status services customer vehicle mechanic reportedProblem
   diagnosisNotes estimateMinutes requiredSkills parts.part parts.quantity parts.reservedQty
   arrivedAt deadline quotedReadyFrom quotedReadyTo startedAt lastResumedAt pausedAt
-  workedMinutes pausedMinutes`;
+  workedMinutes pausedMinutes history.status history.at`;
 const JOB_NAMES = [
   { path: 'customer', select: 'name phone' },
   { path: 'vehicle', select: 'registrationNo type make model' },
@@ -17,15 +17,23 @@ const JOB_NAMES = [
   { path: 'parts.part', select: 'name unit' },
 ];
 
+export function findJobs(filter) {
+  return Job.find(filter).select(JOB_FIELDS).populate(JOB_NAMES).lean();
+}
+
+// A job as the pages get it. The history is only needed to draw the day.
+export function withoutHistory(record) {
+  if (!record) return null;
+  const { history, ...job } = record;
+  return job;
+}
+
 // Returns { now, settings, mechanics, queue }, with `now` in working minutes. Every job and
 // mechanic also carries its database record; scheduler.js never looks at that.
 export async function loadGarage(date) {
   const settings = (await getSettings()).toObject();
   const [records, users, prompts] = await Promise.all([
-    Job.find({ status: { $in: ['READY', ...ACTIVE_STATUSES] } })
-      .select(JOB_FIELDS)
-      .populate(JOB_NAMES)
-      .lean(),
+    findJobs({ status: { $in: ['READY', ...ACTIVE_STATUSES] } }),
     User.find({ role: ROLES.MECHANIC, active: true }).sort({ name: 1, _id: 1 }).lean(),
     Prompt.find({ status: { $in: OPEN_PROMPTS } }).lean(),
   ]);

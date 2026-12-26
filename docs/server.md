@@ -62,10 +62,10 @@ A list answers `{ "items": [...] }`; lists of records hide switched-off ones unl
 | `POST /api/jobs/:id/start`, `/done` | the job's mechanic | Start; finish with the parts used |
 | `POST /api/jobs/:id/diagnosis` | the job's mechanic | Result of a diagnosis; creates the repair |
 | `POST /api/jobs/:id/resume` | the job's mechanic | Back to the paused job |
-| `GET /api/queue` | manager | What each mechanic does, and the waiting jobs in expected order |
+| `GET /api/queue` | manager | The day of each mechanic, the waiting jobs in expected order, and the jobs on hold |
 | `GET /api/decisions` | manager | The scheduler's last 50 decisions; `?job=` |
 | `GET /api/me/work` | mechanic | Own current, paused and next job, and an open question |
-| `POST /api/prompts/:id/answer` | the mechanic who was asked | `PAUSE`, `LATER` or `DECLINE` |
+| `POST /api/prompts/:id/answer` | the mechanic who was asked | `ACCEPT`, `LATER` or `DECLINE` |
 | `POST /api/simulations` | manager | Compares the four algorithms |
 
 ## Related files

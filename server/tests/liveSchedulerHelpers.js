@@ -39,7 +39,7 @@ export async function openGarage(settings = {}) {
     return response.body;
   };
 
-  return { ...garage, manager, ramesh, sita, register };
+  return { ...garage, rameshId: garage.ramesh.id, manager, ramesh, sita, register };
 }
 
 export const workOf = async (mechanic) => (await mechanic.get('/api/me/work')).body;

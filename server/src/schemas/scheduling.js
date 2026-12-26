@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const promptAnswerSchema = z.object({
-  answer: z.enum(['PAUSE', 'LATER', 'DECLINE'], 'Choose one of the answers.'),
+  answer: z.enum(['ACCEPT', 'LATER', 'DECLINE'], 'Choose one of the answers.'),
 });
 
 export const simulationSchema = z.object({

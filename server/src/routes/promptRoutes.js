@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { validate } from '../middleware/validate.js';
-import { viewMyWork } from '../scheduler/garageView.js';
+import { viewMyWork } from '../scheduler/myWork.js';
 import { answerPrompt } from '../scheduler/pauseAndResume.js';
 import { promptAnswerSchema } from '../schemas/scheduling.js';
 

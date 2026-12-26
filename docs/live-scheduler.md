@@ -86,7 +86,9 @@ Ramesh is asked to pause. The command prints the steps.
 - `server/src/scheduler/garage.js`: from the database to the scheduler's shapes
 - `server/src/scheduler/prompts.js`: asking, expiring and withdrawing questions
 - `server/src/scheduler/pauseAndResume.js`: the three answers and Resume
-- `server/src/scheduler/readyTimes.js`, `garageView.js`: quotes, the queue page, the mechanic's page
+- `server/src/scheduler/readyTimes.js`: the forecast as dates, and the first quote
+- `server/src/scheduler/queueView.js`, `dayBars.js`: the queue page and its day board
+- `server/src/scheduler/myWork.js`: the mechanic's page
 - `server/src/models/Prompt.js`, `Decision.js`
 - `server/src/seed/demo.js`: the busy day
-- `server/tests/interruptionDay.test.js`, `liveScheduler.test.js`
+- `server/tests/interruptionDay.test.js`, `questions.test.js`, `queue.test.js`

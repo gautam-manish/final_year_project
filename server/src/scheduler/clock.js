@@ -54,6 +54,16 @@ export function toEndDate(workingMinutes, settings) {
   return new Date(lastMinute.getTime() + MS_PER_MINUTE);
 }
 
+// The opening and closing time of the day this working minute belongs to.
+export function workingDay(workingMinutes, settings) {
+  const { dayLength } = openingHours(settings);
+  const firstMinute = workingMinutes - (workingMinutes % dayLength);
+  return {
+    dayStart: toStartDate(firstMinute, settings),
+    dayEnd: toEndDate(firstMinute + dayLength, settings),
+  };
+}
+
 function openingHours(settings) {
   const open = minutesFromMidnight(settings.openTime);
   return { open, dayLength: minutesFromMidnight(settings.closeTime) - open };
