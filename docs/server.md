@@ -67,8 +67,25 @@ A list answers `{ "items": [...] }`; lists of records hide switched-off ones unl
 | `GET /api/me/work` | mechanic | Own current, paused and next job, and an open question |
 | `POST /api/prompts/:id/answer` | the mechanic who was asked | `ACCEPT`, `LATER` or `DECLINE` |
 | `POST /api/simulations` | manager | Compares the four algorithms |
+| `POST /api/bills` `{ job, discount }` | manager | Make the bill of a finished visit |
+| `GET /api/bills`, `GET /api/bills/:id` | manager | Bills (`?status=UNPAID`), one bill for printing |
+| `POST /api/bills/:id/pay` | manager | Mark a bill paid |
+| `GET /api/dashboard` | manager | Today's figures |
+
+## Bills, dashboard and learning
+
+- **Bill.** A diagnosis and its repair make one visit and get one bill, only when all its jobs
+  are done or cancelled. Each done job adds its labour and the parts really used. The lines
+  are copied into the bill, so it never changes later. A visit is billed once and paid once.
+- **Dashboard.** Jobs done today (Nepal date); average working minutes from arrival to start
+  of the jobs started today; jobs waiting in the queue; unpaid bills; the last 10 finished jobs
+  with the ready time promised and the time done; parts at or below the reorder level.
+- **Learning.** When a job with exactly one service is done, the catalogue estimate moves
+  towards the time it took: `0.3 × actual + 0.7 × old`, with `actual` kept between half and
+  twice the old value. Example: estimate 40, actual 50, new estimate 43.
 
 ## Related files
 
 - `server/src/app.js`, `server/src/routes/`, `server/src/middleware/`
-- `server/tests/records.test.js`, `server/tests/access.test.js`
+- `server/src/services/billing.js`, `dashboard.js`, `learning.js`
+- `server/tests/records.test.js`, `access.test.js`, `billing.test.js`

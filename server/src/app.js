@@ -6,7 +6,9 @@ import { requireLogin, requireRole } from './middleware/auth.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { ROLES } from './models/User.js';
 import { authRoutes } from './routes/authRoutes.js';
+import { billRoutes } from './routes/billRoutes.js';
 import { customerRoutes } from './routes/customerRoutes.js';
+import { dashboardRoutes } from './routes/dashboardRoutes.js';
 import { decisionRoutes } from './routes/decisionRoutes.js';
 import { jobRoutes } from './routes/jobRoutes.js';
 import { mechanicRoutes } from './routes/mechanicRoutes.js';
@@ -40,6 +42,8 @@ app.use('/api/decisions', managerOnly, decisionRoutes);
 app.use('/api/simulations', managerOnly, simulationRoutes);
 app.use('/api/me', mechanicOnly, myWorkRoutes);
 app.use('/api/prompts', mechanicOnly, promptRoutes);
+app.use('/api/bills', managerOnly, billRoutes);
+app.use('/api/dashboard', managerOnly, dashboardRoutes);
 // Mechanics may use parts of these, so the routers check the role themselves.
 app.use('/api/parts', partRoutes);
 app.use('/api/jobs', jobRoutes);

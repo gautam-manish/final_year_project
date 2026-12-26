@@ -74,3 +74,14 @@ Where the project differs from [the specification](spec.md), or fills a gap in i
   when the garage empties, would make the number depend on one last long job.
 - **The random generator is written by hand (Park-Miller).** JavaScript's own generator cannot
   start from a seed.
+
+## Bills, dashboard and learning
+
+- **`GET /api/bills` added**, so the manager can find unpaid bills.
+- **The discount is an amount, given when the bill is made**, and cannot exceed the bill.
+- **A job finished in no working time teaches nothing** (done outside opening hours); else
+  one evening job would halve a catalogue estimate.
+- **Average wait leaves repair jobs out.** A repair keeps the arrival time of its diagnosis,
+  so it would also count the diagnosis and the wait for the customer's answer.
+- **The dashboard's average wait is today's**, and it also shows the queue length and unpaid
+  bills. The spec names no period and does not list these two.

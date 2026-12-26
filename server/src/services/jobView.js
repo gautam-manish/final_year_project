@@ -1,4 +1,5 @@
 // A job as the pages show it: names filled in where only ids are stored.
+import { Bill } from '../models/Bill.js';
 import { Job } from '../models/Job.js';
 import { ROLES } from '../models/User.js';
 import { Vehicle } from '../models/Vehicle.js';
@@ -56,5 +57,9 @@ export async function jobDetails(jobId, viewer) {
   // The repair that came out of a diagnosis, if any.
   const repair = await Job.findOne({ parentJob: jobId }).select('jobNumber status');
   const details = { ...job.toJSON(), parentJob: job.parentJob ?? null, repair };
-  return viewer.role === ROLES.MECHANIC ? withoutPrices(details) : details;
+  if (viewer.role === ROLES.MECHANIC) return withoutPrices(details);
+  // A repair shares the bill of its diagnosis.
+  const rootJob = job.parentJob?._id ?? job._id;
+  const bill = await Bill.findOne({ rootJob }).select('billNumber status');
+  return { ...details, bill };
 }
