@@ -1,5 +1,6 @@
 // Bills, the dashboard, and spec test 9 (learning).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { Job } from '../src/models/Job.js';
 import { Service } from '../src/models/Service.js';
 import { completeJob, startJob, submitDiagnosis } from '../src/services/jobWork.js';
 import { approveJob, createJob } from '../src/services/jobs.js';
@@ -97,17 +98,24 @@ describe('bills', () => {
 });
 
 describe('dashboard', () => {
-  it('counts the day, the waiting times, the promises and the low stock', async () => {
+  it('counts the queue, the unpaid bills, the promises and the low stock', async () => {
     const job = await register({ vehicle: garage.bike.id, services: [garage.puncture.id] }, '15:00');
-    job.quotedReadyTo = new Date();
-    await job.save();
+    await register({ vehicle: garage.bike.id, services: [garage.puncture.id] }, '15:05');
+    await start(job, '15:10');
+    await Job.updateOne({ _id: job._id }, { quotedReadyTo: at('16:00') });
+    await finish(job, '15:30');
+    await manager.post('/api/bills').send({ job: job.id });
 
     const { body } = await manager.get('/api/dashboard');
 
-    expect(body.openJobs).toEqual({ READY: 1 });
+    expect(body.waitingNow).toBe(1);
+    expect(body.unpaidBills).toEqual({ count: 1, total: 15000 });
+    expect(body.finished[0]).toMatchObject({
+      job: { jobNumber: job.jobNumber, vehicle: { registrationNo: 'BA 2 PA 4561' } },
+      finishedAt: at('15:30').toISOString(),
+    });
     expect(body.lowStock.map((part) => part.name)).toContain('Clutch plate');
-    expect(body).toHaveProperty('doneToday');
-    expect(body).toHaveProperty('averageWaitMinutes');
-    expect(body).toHaveProperty('quotes.onTime');
+    // Nothing above happened on the real current day.
+    expect(body).toMatchObject({ doneToday: 0, averageWaitToday: null });
   });
 });
