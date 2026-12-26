@@ -46,12 +46,12 @@ export async function seedBusyDay({ manager }, now) {
 }
 
 // Working minutes stand still while the garage is closed, and the demo must work at any hour. So
-// the garage opens two hours before now, every day. Just after midnight it is open all day,
-// because the jobs of the demo were then started yesterday.
+// the garage opens two hours before now, every day. Late in the evening and just after midnight it
+// is open all day: work that goes on past midnight then continues at once, not the next evening.
 function openingHoursAround(date) {
   const nepal = { timeZone: 'Asia/Kathmandu', hour: '2-digit', hourCycle: 'h23' };
   const hour = Number(date.toLocaleTimeString('en-GB', nepal));
-  if (hour === 0) return { openTime: '00:00', closeTime: '23:59', closedDays: [] };
+  if (hour === 0 || hour >= 20) return { openTime: '00:00', closeTime: '23:59', closedDays: [] };
   const clockTime = (hours) => `${String(hours).padStart(2, '0')}:00`;
   return {
     openTime: clockTime(Math.max(hour - 2, 0)),
