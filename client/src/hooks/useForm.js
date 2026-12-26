@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
+import { goToFirstError } from '../components/ErrorText.jsx';
 
 // Holds the values of one form, checks them with a Zod schema and shows the server's errors.
 // `save` receives the checked values. Give a field its props with {...form.bind('name')}.
@@ -22,12 +24,19 @@ export function useForm(schema, firstValues, save) {
     };
   }
 
+  // flushSync puts the errors on the page at once, so that the first one can be found there.
+  function showErrors(newErrors, formElement) {
+    flushSync(() => setErrors(newErrors));
+    goToFirstError(formElement);
+  }
+
   async function submit(event) {
     event.preventDefault();
+    const formElement = event.currentTarget;
     setMessage('');
     const checked = schema.safeParse(values);
     if (!checked.success) {
-      setErrors(errorsByField(checked.error));
+      showErrors(errorsByField(checked.error), formElement);
       return;
     }
     setErrors({});
@@ -36,7 +45,7 @@ export function useForm(schema, firstValues, save) {
       await save(checked.data);
     } catch (error) {
       const fields = error.fields ?? {};
-      setErrors(fields);
+      showErrors(fields, formElement);
       // The same words beside the field and under the form would only be noise.
       if (!Object.values(fields).includes(error.message)) setMessage(error.message);
     } finally {

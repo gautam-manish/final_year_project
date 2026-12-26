@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router';
 import { api } from '../api/client.js';
 import { Button } from '../components/Button.jsx';
 import { ChoiceButtons } from '../components/ChoiceButtons.jsx';
+import { ErrorText, goToFirstError } from '../components/ErrorText.jsx';
 import { CheckBox, Field } from '../components/Field.jsx';
 import { JobPreview } from '../components/JobPreview.jsx';
 import { NumberPlate } from '../components/NumberPlate.jsx';
@@ -30,6 +32,7 @@ const KINDS = [
 export function NewJobPage() {
   const [job, setJob] = useState(EMPTY_JOB);
   const [errors, setErrors] = useState({});
+  const steps = useRef(null);
   const navigate = useNavigate();
   const checked = checkNewJob(job);
 
@@ -38,14 +41,19 @@ export function NewJobPage() {
     setErrors({});
   }
 
+  function showErrors(newErrors) {
+    flushSync(() => setErrors(newErrors));
+    goToFirstError(steps.current);
+  }
+
   async function register() {
-    if (checked.errors) return setErrors(checked.errors);
+    if (checked.errors) return showErrors(checked.errors);
     try {
       const saved = await api.post('/jobs', checked.body);
       toast.success(`${saved.jobNumber} registered`);
       navigate(`/jobs/${saved._id}`);
     } catch (error) {
-      setErrors({ ...error.fields, form: error.message });
+      showErrors({ ...error.fields, form: error.message });
     }
   }
 
@@ -53,7 +61,7 @@ export function NewJobPage() {
     <>
       <PageHeader title="New job" back={{ to: '/', label: 'Queue' }} />
       <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[1fr_19rem]">
-        <div>
+        <div ref={steps}>
           <Step title="Vehicle" error={errors.vehicle}>
             {job.vehicle ? (
               <ChosenVehicle
@@ -123,11 +131,7 @@ function Step({ title, error, children }) {
     <section className="border-t border-line py-6 last:border-b">
       <h2 className="mb-3 text-lg font-semibold">{title}</h2>
       {children}
-      {error && (
-        <p role="alert" className="mt-3 text-danger">
-          {error}
-        </p>
-      )}
+      {error && <ErrorText role="alert">{error}</ErrorText>}
     </section>
   );
 }
