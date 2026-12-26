@@ -1,3 +1,4 @@
+import { DUPLICATE_KEY } from '../db.js';
 import { AppError, notFound } from '../errors.js';
 
 // Turns any error into { error: { code, message, fields } } with a fitting HTTP status.
@@ -18,7 +19,7 @@ function toAppError(error) {
     return new AppError(error.status, 'BAD_REQUEST', message);
   }
   // MongoDB refused a second record with the same unique value.
-  if (error.code === 11000) {
+  if (error.code === DUPLICATE_KEY) {
     const field = Object.keys(error.keyValue ?? {})[0];
     const message = 'This is already used by another record.';
     return new AppError(409, 'DUPLICATE', message, { [field]: message });
