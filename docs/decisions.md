@@ -45,3 +45,11 @@ Where the project differs from [the specification](spec.md), or fills a gap in i
   when the garage empties, would make the number depend on one last long job.
 - **The random generator is written by hand (Park-Miller).** JavaScript's own generator cannot
   start from a seed.
+
+## Client
+
+- **"Remove" instead of "Delete".** The server deletes a record nobody uses and only switches off
+  the others. The button promises what is always true: it leaves the list.
+- **Office lists drop columns on a phone.** The spec asks only the mechanic's pages to work there,
+  but a manager sometimes looks something up on a phone.
+- **A page for all jobs.** The spec has no screen to find a finished job again, for example for its bill.
