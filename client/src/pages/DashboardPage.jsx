@@ -1,20 +1,22 @@
 import { Link } from 'react-router';
 import { JobLink } from '../components/JobLink.jsx';
 import { Loaded } from '../components/Loaded.jsx';
-import { NumberPlate } from '../components/NumberPlate.jsx';
 import { PageHeader } from '../components/PageHeader.jsx';
+import { StatusMark, STATUS_NAMES } from '../components/StatusMark.jsx';
 import { StockLevel } from '../components/StockLevel.jsx';
 import { Table } from '../components/Table.jsx';
-import { formatDay, formatMinutes, formatMoney, formatWhen } from '../format.js';
+import { formatDay, formatMinutes, formatWhen } from '../format.js';
 import { useLoad } from '../hooks/useLoad.js';
-import { compareWithQuote, readyRange } from '../jobs.js';
+import { readyRange } from '../jobs.js';
 
-const FINISHED_COLUMNS = [
-  { title: 'Job', office: true, cell: ({ job }) => <JobLink job={job} /> },
-  { title: 'Vehicle', cell: ({ job }) => <NumberPlate number={job.vehicle.registrationNo} /> },
-  { title: 'Told to the customer', office: true, cell: (line) => readyRange(line.quotedReadyFrom, line.quotedReadyTo) },
-  { title: 'Finished', cell: (line) => formatWhen(line.finishedAt) },
-  { title: 'Result', cell: (line) => <Result line={line} /> },
+const QUOTE_COLUMNS = [
+  { title: 'Job', cell: (job) => <JobLink job={job} /> },
+  { title: 'Told to the customer', cell: (job) => readyRange(job.quotedReadyFrom, job.quotedReadyTo) },
+  { title: 'Finished', office: true, cell: (job) => formatWhen(job.finishedAt) },
+  {
+    title: 'Result',
+    cell: (job) => (job.lateMinutes > 0 ? <span className="text-amber">{formatMinutes(job.lateMinutes)} late</span> : 'In time'),
+  },
 ];
 const STOCK_COLUMNS = [
   { title: 'Part', cell: (part) => <Link to={`/parts/${part._id}`} className="link font-medium">{part.name}</Link> },
@@ -32,20 +34,24 @@ export function DashboardPage() {
   );
 }
 
-function Dashboard({ data: { doneToday, averageWaitToday, waitingNow, unpaidBills, finished, lowStock } }) {
-  const inTime = finished.filter((line) => compareWithQuote(line) <= 0).length;
+function Dashboard({ data: { doneToday, averageWaitMinutes, quotes, openJobs, lowStock } }) {
+  const openStatuses = STATUS_NAMES.filter((status) => openJobs[status]);
   return (
     <>
-      <dl className="grid grid-cols-2 border-y border-line bg-paper lg:grid-cols-4">
-        <Number name="Jobs done today" value={doneToday} />
-        <Number name="Average wait today" value={averageWaitToday === null ? 'None yet' : formatMinutes(averageWaitToday)} />
-        <Number name="Waiting now" value={waitingNow} />
-        <Number name={`Not paid yet, ${unpaidBills.count} ${unpaidBills.count === 1 ? 'bill' : 'bills'}`} value={formatMoney(unpaidBills.total)} />
+      <dl className="grid border-y border-line bg-paper sm:grid-cols-3">
+        <Figure name="Jobs done today" value={doneToday} />
+        <Figure name="Average wait, last 7 days" value={averageWaitMinutes === null ? 'None yet' : formatMinutes(averageWaitMinutes)} />
+        <Figure name="Ready in the told time, last 7 days" value={quotes.total === 0 ? 'None yet' : `${quotes.onTime} of ${quotes.total}`} />
       </dl>
 
-      <h2 className="mt-8 text-lg font-semibold">Were vehicles ready when we said?</h2>
-      <p className="mb-3 text-muted">{finished.length > 0 && `${inTime} of the last ${finished.length} jobs were ready by the time told to the customer.`}</p>
-      <Table label="Told and real ready times" columns={FINISHED_COLUMNS} rows={finished.map((line) => ({ ...line, _id: line.job._id }))} empty="No finished jobs yet." />
+      <h2 className="mt-8 mb-3 text-lg font-semibold">In the garage now</h2>
+      <ul className="flex flex-wrap gap-x-10 gap-y-2 border-y border-line bg-paper px-4 py-4">
+        {openStatuses.length === 0 && <li className="text-muted">No open jobs.</li>}
+        {openStatuses.map((status) => <li key={status} className="flex gap-2"><StatusMark status={status} /> {openJobs[status]}</li>)}
+      </ul>
+
+      <h2 className="mt-8 mb-3 text-lg font-semibold">Told and real ready times</h2>
+      <Table label="Told and real ready times" columns={QUOTE_COLUMNS} rows={quotes.jobs} empty="No job was finished in the last 7 days." />
 
       <h2 className="mt-8 mb-3 text-lg font-semibold">Parts to buy</h2>
       <Table label="Parts to buy" columns={STOCK_COLUMNS} rows={lowStock} empty="Every part is above its warning level." />
@@ -53,17 +59,11 @@ function Dashboard({ data: { doneToday, averageWaitToday, waitingNow, unpaidBill
   );
 }
 
-function Number({ name, value }) {
+function Figure({ name, value }) {
   return (
     <div className="px-4 py-4">
       <dt className="text-sm text-muted">{name}</dt>
       <dd className="mt-1 text-2xl font-semibold">{value}</dd>
     </div>
   );
-}
-
-function Result({ line }) {
-  const late = compareWithQuote(line);
-  if (late > 0) return <span className="text-amber">{formatMinutes(late)} late</span>;
-  return late < 0 ? `${formatMinutes(-late)} early` : 'In time';
 }

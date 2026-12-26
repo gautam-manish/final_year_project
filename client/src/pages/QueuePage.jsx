@@ -50,7 +50,7 @@ function Queue({ waiting, blocked, ...day }) {
       <Table
         label="Waiting for a mechanic"
         columns={WAITING_COLUMNS}
-        rows={waiting.map(({ job, ...line }, index) => ({ ...job, ...line, place: index + 1 }))}
+        rows={waiting.map((job, index) => ({ ...job, place: index + 1 }))}
         empty="Nobody is waiting. New jobs appear here as soon as they are registered."
       />
       {waiting.length > 1 && (
@@ -63,20 +63,20 @@ function Queue({ waiting, blocked, ...day }) {
       {blocked.length > 0 && (
         <>
           <h2 className="mt-8 mb-3 text-lg font-semibold">On hold</h2>
-          <Table label="On hold" columns={BLOCKED_COLUMNS} rows={blocked.map(({ job, waitedMinutes }) => ({ ...job, waitedMinutes }))} />
+          <Table label="On hold" columns={BLOCKED_COLUMNS} rows={blocked} />
         </>
       )}
     </>
   );
 }
 
-function Ready({ job: { mechanic, readyFrom, readyTo, deadline } }) {
-  if (!mechanic) return <span className="text-amber">Nobody on duty can do it</span>;
+function Ready({ job: { forecast, deadline } }) {
+  if (!forecast) return <span className="text-amber">Nobody on duty can do it</span>;
   return (
     <>
-      {readyRange(readyFrom, readyTo)}
+      {readyRange(forecast.readyFrom, forecast.readyTo)}
       <span className="block text-sm text-muted">
-        By {mechanic.name}{deadline && `, needed by ${formatWhen(deadline)}`}
+        By {forecast.mechanic.name}{deadline && `, needed by ${formatWhen(deadline)}`}
       </span>
     </>
   );

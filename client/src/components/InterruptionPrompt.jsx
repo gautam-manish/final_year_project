@@ -20,7 +20,7 @@ export function InterruptionPrompt({ prompt, busy, onAnswer }) {
         be paused for {formatMinutes(budgetLeft)}, and you go back to it right after.
       </p>
       <div className="space-y-3">
-        <Button look="main" size="large" busy={busy} onClick={() => onAnswer('PAUSE')}>Pause now</Button>
+        <Button look="main" size="large" busy={busy} onClick={() => onAnswer('ACCEPT')}>Pause now</Button>
         {canAskLater && <Button size="large" disabled={busy} onClick={() => onAnswer('LATER')}>Need 5 minutes</Button>}
         <Button size="large" disabled={busy} onClick={() => onAnswer('DECLINE')}>Not safe to stop</Button>
       </div>

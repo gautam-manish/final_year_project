@@ -4,7 +4,7 @@ import { useAuth } from './auth.jsx';
 import { SignOutButton } from './SignOutButton.jsx';
 
 const GROUPS = [
-  { name: 'Workshop', pages: [['/', 'Queue'], ['/jobs/new', 'New job'], ['/jobs', 'All jobs']] },
+  { name: 'Workshop', pages: [['/', 'Queue'], ['/jobs/new', 'New job'], ['/jobs', 'All jobs'], ['/bills', 'Bills']] },
   { name: 'Records', pages: [['/customers', 'Customers'], ['/parts', 'Parts'], ['/catalogue', 'Catalogue'], ['/mechanics', 'Mechanics']] },
   { name: 'Results', pages: [['/dashboard', 'Dashboard'], ['/comparison', 'Algorithm comparison']] },
 ];

@@ -15,8 +15,8 @@ const HISTORY_COLUMNS = [
   { title: 'When', cell: (step) => formatWhen(step.at) },
   { title: 'Status', cell: (step) => <StatusMark status={step.status} /> },
   { title: 'By', cell: (step) => step.by?.name ?? 'Scheduler' },
-  { title: 'Note', office: true, cell: (step) => step.note },
 ];
+const NOTE_COLUMN = { title: 'Note', office: true, cell: (step) => step.note };
 
 export function JobFacts({ job }) {
   return (
@@ -45,5 +45,6 @@ export function JobParts({ parts }) {
 
 export function JobHistory({ history }) {
   const rows = history.map((step, index) => ({ ...step, _id: index }));
-  return <Table label="History" columns={HISTORY_COLUMNS} rows={rows} />;
+  const columns = history.some((step) => step.note) ? [...HISTORY_COLUMNS, NOTE_COLUMN] : HISTORY_COLUMNS;
+  return <Table label="History" columns={columns} rows={rows} />;
 }

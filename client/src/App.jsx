@@ -4,6 +4,7 @@ import { useAuth } from './layout/auth.jsx';
 import { ManagerLayout } from './layout/ManagerLayout.jsx';
 import { MechanicLayout } from './layout/MechanicLayout.jsx';
 import { BillPage } from './pages/BillPage.jsx';
+import { BillsPage } from './pages/BillsPage.jsx';
 import { CataloguePage } from './pages/CataloguePage.jsx';
 import { ComparisonPage } from './pages/ComparisonPage.jsx';
 import { CustomerPage } from './pages/CustomerPage.jsx';
@@ -46,6 +47,7 @@ function ManagerPages() {
         <Route path="/parts/:id" element={<PartPage />} />
         <Route path="/catalogue" element={<CataloguePage />} />
         <Route path="/mechanics" element={<MechanicsPage />} />
+        <Route path="/bills" element={<BillsPage />} />
         <Route path="/bills/:id" element={<BillPage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/comparison" element={<ComparisonPage />} />

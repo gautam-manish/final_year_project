@@ -16,10 +16,3 @@ export function readyRange(from, to) {
   const end = isSameDay(from, to) ? formatTime(to) : formatWhen(to);
   return `About ${formatWhen(from)} to ${end}`;
 }
-
-// Compares the finish with the range told to the customer, in minutes by the clock:
-// above 0 is late, below 0 is before the range, 0 is inside it.
-export function compareWithQuote({ quotedReadyFrom, quotedReadyTo, finishedAt }) {
-  const minutesBetween = (from, to) => Math.round((new Date(to) - new Date(from)) / 60000);
-  return Math.max(0, minutesBetween(quotedReadyTo, finishedAt)) - Math.max(0, minutesBetween(finishedAt, quotedReadyFrom));
-}

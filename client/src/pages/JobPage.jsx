@@ -13,7 +13,8 @@ import { useLoad } from '../hooks/useLoad.js';
 import { vehicleName, workOf } from '../jobs.js';
 import { JobBillButton } from '../components/JobBillButton.jsx';
 
-const CANCELLABLE = ['WAITING_APPROVAL', 'WAITING_PARTS', 'READY', 'ASSIGNED'];
+// A repair that waits for approval is not here: the customer declines it instead.
+const CANCELLABLE = ['WAITING_PARTS', 'READY', 'ASSIGNED'];
 
 export function JobPage() {
   const { id } = useParams();

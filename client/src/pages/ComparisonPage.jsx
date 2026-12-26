@@ -13,7 +13,9 @@ import { useForm } from '../hooks/useForm.js';
 
 const LOADS = [[0.7, '70% busy'], [0.85, '85% busy'], [0.95, '95% busy']];
 const OURS = 'HRRN_INTERRUPT';
-const SHORT_NAMES = { FCFS: 'FCFS', SJF: 'SJF', HRRN: 'HRRN', HRRN_INTERRUPT: 'HRRN + int.' };
+const SHORT_NAMES = { FCFS: 'FCFS', SJF: 'SJF', HRRN: 'HRRN', HRRN_INTERRUPT: 'HRRN, pauses' };
+// All algorithms keep the mechanics equally busy, so that measure needs no chart.
+const TIME_MEASURES = MEASURES.filter((measure) => measure.unit === 'min');
 const comparisonSchema = z.object({ load: z.number(), runs: wholeNumber({ min: 50, max: 500 }) });
 
 export function ComparisonPage() {
@@ -59,9 +61,9 @@ function Results({ comparison }) {
         The shortest time in each line is bold. FCFS means First Come First Served, SJF Shortest Job First.
       </p>
 
-      <h2 className="mt-8 mb-4 text-lg font-semibold">The same as bars</h2>
+      <h2 className="mt-8 mb-4 text-lg font-semibold">The times as bars</h2>
       <div className="grid gap-x-10 gap-y-8 border-y border-line bg-paper px-4 py-6 md:grid-cols-2 xl:grid-cols-3">
-        {MEASURES.map((measure) => (
+        {TIME_MEASURES.map((measure) => (
           <BarChart
             key={measure.key}
             title={measure.name}
