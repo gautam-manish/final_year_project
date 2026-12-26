@@ -79,6 +79,25 @@ describe('records', () => {
     await manager.put(address).send({ registrationNo: 'BA 12 CHA 3456' });
   });
 
+  it('refuses a part or service name that differs only in capitals or spaces', async () => {
+    const part = { unit: 'piece', reorderLevel: 0, price: 100 };
+    const service = { estimateMinutes: 10, requiredSkills: [], parts: [], labourPrice: 100 };
+    for (const [address, body] of [
+      ['/api/parts', { ...part, name: 'CLUTCH plate' }],
+      ['/api/parts', { ...part, name: 'Clutch  plate' }],
+      ['/api/services', { ...service, name: 'puncture  Repair', vehicleType: 'BIKE' }],
+    ]) {
+      const response = await manager.post(address).send(body);
+      expect(response.status).toBe(409);
+      expect(response.body.error.fields.name).toBeDefined();
+    }
+    // The same service for the other kind of vehicle is a different one.
+    const other = { ...service, name: 'Puncture repair', vehicleType: 'CAR' };
+    const added = await manager.post('/api/services').send(other);
+    expect(added.status).toBe(201);
+    await manager.delete(`/api/services/${added.body._id}`);
+  });
+
   it('switches off a record in use and deletes one that is not', async () => {
     const used = await manager.delete(`/api/customers/${garage.customer.id}`);
     expect(used.body).toEqual({ deactivated: true });

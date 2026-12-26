@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { ErrorText } from './ErrorText.jsx';
 
 const BOX =
   'rounded border bg-paper px-2.5 text-ink disabled:bg-ground disabled:text-muted max-md:text-base';
@@ -40,9 +41,10 @@ export function Field({
         </Input>
         {unit && <span className="shrink-0 text-muted">{unit}</span>}
       </div>
-      {(error || hint) && (
-        <p id={`${id}-note`} className={`mt-1 text-sm ${error ? 'text-danger' : 'text-muted'}`}>
-          {error || hint}
+      {error && <ErrorText id={`${id}-note`}>{error}</ErrorText>}
+      {hint && !error && (
+        <p id={`${id}-note`} className="mt-1 text-sm text-muted">
+          {hint}
         </p>
       )}
     </div>

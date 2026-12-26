@@ -1,6 +1,6 @@
 import { app } from './app.js';
 import { config } from './config.js';
-import { connectDatabase } from './db.js';
+import { buildIndexes, connectDatabase } from './db.js';
 import { startScheduler } from './scheduler/schedulerService.js';
 
 if (!config.jwtSecret) {
@@ -8,6 +8,7 @@ if (!config.jwtSecret) {
 }
 
 await connectDatabase();
+await buildIndexes();
 await startScheduler();
 
 app.listen(config.port, (error) => {

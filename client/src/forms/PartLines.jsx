@@ -1,4 +1,5 @@
 import { Button } from '../components/Button.jsx';
+import { ErrorText } from '../components/ErrorText.jsx';
 
 const BOX = 'h-10 rounded border bg-paper px-2.5';
 
@@ -45,11 +46,11 @@ export function PartLines({ lines, parts, errors, onChange }) {
                 Remove
               </Button>
             </div>
-            {error && <p className="mt-1 text-sm text-danger">{error}</p>}
+            {error && <ErrorText>{error}</ErrorText>}
           </div>
         );
       })}
-      {errors.parts && <p className="mb-2 text-sm text-danger">{errors.parts}</p>}
+      {errors.parts && <ErrorText>{errors.parts}</ErrorText>}
       <Button onClick={() => onChange([...lines, { part: '', quantity: '1' }])}>Add a part</Button>
     </fieldset>
   );

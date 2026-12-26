@@ -1,3 +1,4 @@
+import { ErrorText } from '../components/ErrorText.jsx';
 import { Loaded } from '../components/Loaded.jsx';
 import { formatMinutes, formatMoney } from '../format.js';
 import { useLoad } from '../hooks/useLoad.js';
@@ -37,11 +38,7 @@ export function ServicePicker({ vehicleType, chosen, error, onChange }) {
           </ul>
         )}
       </Loaded>
-      {error && (
-        <p role="alert" className="mt-1.5 text-sm text-danger">
-          {error}
-        </p>
-      )}
+      {error && <ErrorText role="alert">{error}</ErrorText>}
       <p className="mt-1.5 text-sm text-muted max-sm:hidden">
         Prices are for labour and parts together.
       </p>

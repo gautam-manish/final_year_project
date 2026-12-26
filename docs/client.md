@@ -20,13 +20,14 @@ run out (status 401), the sign-in page appears by itself.
 
 `useForm(schema, firstValues, save)` holds the text of the fields. When the form is sent, a Zod
 schema checks it and turns text into numbers and paisa. Only then `save` sends it. The server
-checks again, and its messages appear beside the same fields.
+checks again, and its messages appear beside the same fields. In both cases the page moves to the
+first wrong field, so that a press on Save never seems to do nothing.
 
 ## Shared components (`client/src/components/`)
 
 | Component | For |
 |---|---|
-| `Button`, `Field`, `CheckBox`, `Switch`, `ChoiceButtons`, `FormActions` | Forms |
+| `Button`, `Field`, `CheckBox`, `Switch`, `ChoiceButtons`, `FormActions`, `ErrorText` | Forms |
 | `Table`, `Facts`, `PageHeader`, `SearchBox` | Office pages |
 | `Loaded` | Loading and error states. The empty state belongs to `Table` |
 | `Dialog`, `ConfirmDialog` | The browser's own `<dialog>`: it keeps the keyboard inside and closes with Escape |
@@ -52,6 +53,14 @@ checks again, and its messages appear beside the same fields.
 | Mechanics | Skills, and who is on duty |
 | Settings | Working hours and the numbers the scheduler uses |
 
+Three of them, with the demo data:
+
+![The queue: a lane for each mechanic, the waiting jobs and the job on hold](images/queue.png)
+
+![A new job: the ready time is shown before the job is saved](images/new-job.png)
+
+![One job, a paused clutch repair: facts, parts and history](images/job.png)
+
 `App.jsx` gives each role its own pages. This is only for comfort: the server checks the role
 again on every request.
 
@@ -67,6 +76,9 @@ place in percent = (time - start of the board) / (length of the board) × 100
 A bar from 10:00 to 11:00 on a board from 09:00 to 18:00 begins at 11.1% and is 11.1% wide. Solid
 bars are work already done, dashed bars are expected, and the thin amber band is a pause. If the
 garage is open for more than 10 hours, the board shows ten of them, always with the present.
+
+A narrow bar has room for only the last four characters of the number, or for nothing. So the
+full number of the vehicle in hand also stands under the mechanic's name.
 
 ## The bars of the comparison
 

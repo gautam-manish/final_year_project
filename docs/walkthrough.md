@@ -5,6 +5,9 @@ Part 1 sets up GarageFlow on a fresh computer. Part 2 goes through the whole sys
 
 Type the commands in **PowerShell** on Windows, or in **Terminal** on macOS and Linux.
 
+This walkthrough was followed on Linux only. Windows, macOS, MongoDB Atlas and a real printer
+have not been tried.
+
 ## Part 1: set up
 
 ### 1. Install three programs
@@ -225,11 +228,11 @@ Do steps 3 and 4 within a few minutes of each other: the question to the mechani
 
 | # | Who | What to do | What you see |
 |---|---|---|---|
-| 1 | Manager | Sign in. You are on **Queue** | The day of each mechanic: Ramesh is on a clutch repair (BA 12 CHA 5621), Sita on a full servicing. Two jobs wait, one is **On hold** for a part |
+| 1 | Manager | Sign in. You are on **Queue** | The day of each mechanic: Ramesh is on a clutch repair (BA 12 CHA 5621), Sita on a full servicing. Two jobs wait, one is **On hold** for a part. Under each mechanic's name is the plate of the vehicle in hand |
 | 2 | Manager | Press **Why this order?**, then **← Queue** | The score formula and the scheduler's latest decisions |
 | 3 | Manager | **New job**. Search `9043`, click the plate BA 78 PA 9043, tick **Puncture repair**. Read the ready time, then press **Register job** | Before saving: **Ready time** "About … to …", the minutes of work and the price. After saving: the job page, **Ready to start** |
 | 4 | Ramesh | Sign in | **Can you pause for a quick job?** Press **Pause now**. The puncture is now his current job, the clutch repair is **Paused** |
-| 5 | Manager | Open **Queue** | Ramesh is "Working, one paused", with an amber band under the quick job |
+| 5 | Manager | Open **Queue** | Ramesh is "Working, one paused", with the puncture's plate under his name and an amber band under the quick job |
 | 6 | Ramesh | **Done**. In **What did you use?** change the patches to 2, then **Finish job** | The puncture is finished. The clutch repair waits for him |
 | 7 | Ramesh | **Resume** | He is back on the clutch repair. A paused job is never forgotten and nothing else comes first |
 | 8 | Manager | **New job**: search `7752`, click the plate, choose **Needs diagnosis**, write "Does not start in the morning". Tick **The customer must have it back by a certain time**, choose the time now in Nepal **plus 30 minutes**, press **Register job**. Open **Queue** | The diagnosis is first in the waiting list, with "needed by …" |
