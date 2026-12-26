@@ -18,6 +18,9 @@ settingsRoutes.put('/', validate(settingsSchema), async (req, res) => {
   if (settings.openTime >= settings.closeTime) {
     throw invalidField('closeTime', 'Closing time must be after opening time.');
   }
+  if (settings.quickJobMax >= settings.longJobMin) {
+    throw invalidField('longJobMin', 'A long job must be longer than a quick one.');
+  }
   await settings.save();
   await announceChange('settings');
   res.json(settings);
