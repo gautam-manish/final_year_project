@@ -49,7 +49,7 @@ partRoutes.delete('/:id', managerOnly, async (req, res) => {
 });
 
 partRoutes.post('/:id/stock-in', managerOnly, validate(stockInSchema), async (req, res) => {
-  res.json(await stockIn(req.params.id, req.body.quantity, req.user._id));
+  res.json(await stockIn(req.params.id, req.body.quantity, req.user._id, new Date()));
 });
 
 partRoutes.get('/:id/movements', managerOnly, async (req, res) => {

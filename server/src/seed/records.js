@@ -21,7 +21,7 @@ async function createCatalogue(managerId) {
     const part = await Part.create(fields);
     partIds[part.name] = part._id;
     // Through stock-in, so every part starts with a movement in its history.
-    await stockIn(part._id, stock, managerId);
+    await stockIn(part._id, stock, managerId, new Date());
   }
   for (const { parts, ...fields } of SERVICES) {
     const lines = Object.entries(parts).map(([name, quantity]) => ({

@@ -7,6 +7,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { ROLES } from './models/User.js';
 import { authRoutes } from './routes/authRoutes.js';
 import { customerRoutes } from './routes/customerRoutes.js';
+import { jobRoutes } from './routes/jobRoutes.js';
 import { mechanicRoutes } from './routes/mechanicRoutes.js';
 import { partRoutes } from './routes/partRoutes.js';
 import { serviceRoutes } from './routes/serviceRoutes.js';
@@ -30,6 +31,7 @@ app.use('/api/mechanics', managerOnly, mechanicRoutes);
 app.use('/api/settings', managerOnly, settingsRoutes);
 // Mechanics may use parts of these, so the routers check the role themselves.
 app.use('/api/parts', partRoutes);
+app.use('/api/jobs', jobRoutes);
 app.use('/api/skills', skillRoutes);
 
 app.use('/api', () => {
