@@ -103,6 +103,10 @@ function Results({ comparison }) {
         The shortest time in each line is bold. FCFS means First Come First Served, SJF Shortest Job
         First.
       </p>
+      <p className="mt-2 max-w-3xl text-sm text-muted">
+        The mechanics end up less busy than the chosen {percent}%, because the garage starts each
+        week empty and some work is still left when the week ends.
+      </p>
 
       <h2 className="mt-8 mb-4 text-lg font-semibold">The times as bars</h2>
       <div className="grid gap-x-10 gap-y-8 border-y border-line bg-paper px-4 py-6 md:grid-cols-2 xl:grid-cols-3">
