@@ -1,3 +1,4 @@
+import { ErrorText } from '../components/ErrorText.jsx';
 import { CheckBox } from '../components/Field.jsx';
 
 // ['general', 'engine'] becomes "General, engine".
@@ -28,7 +29,7 @@ export function SkillsField({ label, skills, value, error, onChange }) {
           />
         ))}
       </div>
-      {error && <p className="mt-1 text-sm text-danger">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
     </fieldset>
   );
 }

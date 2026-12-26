@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ErrorText } from '../components/ErrorText.jsx';
 import { CheckBox, Field } from '../components/Field.jsx';
 import { FormActions } from '../components/FormActions.jsx';
 import { useForm } from '../hooks/useForm.js';
@@ -105,9 +106,7 @@ export function SettingsForm({ settings, onSave }) {
               />
             ))}
           </div>
-          {form.errors.closedDays && (
-            <p className="mt-1 text-sm text-danger">{form.errors.closedDays}</p>
-          )}
+          {form.errors.closedDays && <ErrorText>{form.errors.closedDays}</ErrorText>}
         </fieldset>
       </Section>
       <Section
