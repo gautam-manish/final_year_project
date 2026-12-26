@@ -30,6 +30,7 @@ npm run seed
 npm run dev
 ```
 
+The demo data holds a week of finished jobs and bills, and a garage in the middle of a day.
 `npm test` runs the tests. `npm run seed -- --reset` deletes the data and loads the demo again.
 
 | Demo sign-in | Email | Password |

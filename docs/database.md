@@ -17,6 +17,8 @@ erDiagram
     PART ||--o{ STOCKMOVEMENT : "has history"
     JOB ||--o{ STOCKMOVEMENT : causes
     USER ||--o{ JOB : "works on"
+    CUSTOMER ||--o{ BILL : pays
+    JOB ||--o| BILL : "visit billed by"
 ```
 
 `SETTINGS` and `COUNTER` are not linked to anything.
@@ -32,6 +34,7 @@ erDiagram
 | `parts` | Name, unit, `onHand`, `reserved`, reorder level, price | Two numbers: what is on the shelf and how much of it is already promised. Available = `onHand - reserved` |
 | `stockmovements` | One line for every change of stock | So the manager can see why a count is what it is |
 | `jobs` | One job card | Estimate, skills, part prices and labour price are **copied** in, so changing the catalogue later does not change an old job. Each part line has the planned, reserved and used quantity. The status history is inside the job |
+| `bills` | Bill number, the visit's first job, lines, discount, total, paid or not | Lines are copied from the jobs. The first job is unique, so a visit cannot be billed twice |
 | `settings` | One document with the garage's rules and hours | Passed to the scheduler, so no rule is written into the code |
 | `counters` | The last job number and bill number | Lets MongoDB hand out each number only once |
 

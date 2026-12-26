@@ -15,13 +15,13 @@ async function createUser(person, role, password) {
   return User.create({ ...person, role, passwordHash });
 }
 
-async function createCatalogue(managerId) {
+async function createCatalogue(managerId, openingTime) {
   const partIds = {};
   for (const { stock, ...fields } of PARTS) {
     const part = await Part.create(fields);
     partIds[part.name] = part._id;
     // Through stock-in, so every part starts with a movement in its history.
-    await stockIn(part._id, stock, managerId, new Date());
+    await stockIn(part._id, stock, managerId, openingTime);
   }
   for (const { parts, ...fields } of SERVICES) {
     const lines = Object.entries(parts).map(([name, quantity]) => ({
@@ -32,15 +32,15 @@ async function createCatalogue(managerId) {
   }
 }
 
-// Sign-ins, settings, catalogue, customers and vehicles.
-export async function seedRecords() {
+// Sign-ins, settings, catalogue, stock, customers and vehicles.
+export async function seedRecords(openingTime) {
   const managerPassword = process.env.SEED_MANAGER_PASSWORD;
   const manager = await createUser(MANAGER, ROLES.MANAGER, managerPassword);
   for (const mechanic of MECHANICS) {
     await createUser(mechanic, ROLES.MECHANIC, process.env.SEED_MECHANIC_PASSWORD);
   }
   await getSettings();
-  await createCatalogue(manager._id);
+  await createCatalogue(manager._id, openingTime);
   for (const { vehicles, ...fields } of CUSTOMERS) {
     const customer = await Customer.create(fields);
     for (const vehicle of vehicles) await Vehicle.create({ ...vehicle, customer: customer._id });
