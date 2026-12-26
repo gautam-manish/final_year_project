@@ -77,7 +77,11 @@ describe('the queue', () => {
     expect(items[0]).toMatchObject({
       kind: 'ASSIGN',
       mechanic: { name: 'ramesh' },
-      chosenJob: { jobNumber: fast.jobNumber },
+      chosenJob: {
+        jobNumber: fast.jobNumber,
+        vehicle: { registrationNo: 'BA 2 PA 4561' },
+        services: [{ name: 'Work of 20 minutes' }],
+      },
       reason: 'Highest score: 3.50.',
     });
     expect(items[0].candidates.map((line) => line.job.jobNumber)).toEqual([

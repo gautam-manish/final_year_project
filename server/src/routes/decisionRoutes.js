@@ -13,7 +13,14 @@ decisionRoutes.get('/', async (req, res) => {
     .sort({ at: -1, _id: -1 })
     .limit(LIST_SIZE)
     .populate('mechanic', 'name')
-    .populate('chosenJob', 'jobNumber')
+    .populate({
+      path: 'chosenJob',
+      select: 'jobNumber type vehicle services',
+      populate: [
+        { path: 'vehicle', select: 'registrationNo' },
+        { path: 'services', select: 'name' },
+      ],
+    })
     .populate('candidates.job', 'jobNumber');
   res.json({ items });
 });
