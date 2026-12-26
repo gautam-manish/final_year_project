@@ -1,8 +1,14 @@
 // Field types shared by the forms. Each message is what the user reads next to the field.
 import { z } from 'zod';
 
+// Several spaces in a row become one, so "Engine  oil" is saved as "Engine oil".
 export const requiredText = (message) =>
-  z.string(message).trim().min(1, message).max(100, 'This is too long.');
+  z
+    .string(message)
+    .trim()
+    .overwrite((text) => text.replace(/\s+/g, ' '))
+    .min(1, message)
+    .max(100, 'This is too long.');
 
 export const recordId = (message = 'Choose one from the list.') =>
   z.string(message).regex(/^[0-9a-f]{24}$/i, message).toLowerCase();

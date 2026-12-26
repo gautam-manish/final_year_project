@@ -26,9 +26,7 @@ export const vehicleSchema = z.object({
   customer: recordId('Choose the customer.'),
   type: vehicleType,
   // Stored in capitals with single spaces, as it stands on the plate.
-  registrationNo: requiredText('Enter the registration number.').transform((text) =>
-    text.toUpperCase().replace(/\s+/g, ' '),
-  ),
+  registrationNo: requiredText('Enter the registration number.').toUpperCase(),
   make: requiredText('Enter the make, for example Honda.'),
   model: requiredText('Enter the model.'),
   active: z.boolean().optional(),
