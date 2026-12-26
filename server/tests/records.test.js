@@ -167,6 +167,20 @@ describe('records', () => {
     expect(bad.body.error.fields.closeTime).toBeDefined();
   });
 
+  it('refuses a quick job that is as long as a long one', async () => {
+    const limits = async () => {
+      const { quickJobMax, longJobMin } = (await manager.get('/api/settings')).body;
+      return { quickJobMax, longJobMin };
+    };
+    const before = await limits();
+    for (const change of [{ quickJobMax: 60 }, { longJobMin: 20 }]) {
+      const response = await manager.put('/api/settings').send(change);
+      expect(response.status).toBe(400);
+      expect(response.body.error.fields.longJobMin).toMatch(/^A long job must be longer/);
+    }
+    expect(await limits()).toEqual(before);
+  });
+
   it('answers in the error format for an unknown address and a broken id', async () => {
     for (const address of ['/api/nothing', '/api/customers/abc']) {
       const response = await manager.get(address);

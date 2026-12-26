@@ -121,7 +121,8 @@ A tie goes to the earlier arrival, then the lower job number.
 
 ### May a long job pause for a quick one?
 
-The quick jobs (20 minutes or less) are tried one by one, highest score first.
+The quick jobs (20 minutes or less) are tried one by one, highest score first. A mechanic
+whose job is more than 15 minutes past its estimate does not count as free soon.
 
 ```mermaid
 flowchart TD

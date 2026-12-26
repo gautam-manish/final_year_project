@@ -66,6 +66,24 @@ describe('when nobody is asked', () => {
     expect(ask([quickJob], [busyFor(180), soonFree], '10:39')).not.toBeNull();
   });
 
+  it('a job past its estimate counts as free soon for 15 more minutes, then no longer', () => {
+    const late = busyFor(40, 2); // should have ended at 10:40
+    const askAt = (clockTime) => ask([quickJob], [busyFor(180), late], clockTime);
+    expect(askAt('10:54')).toBeNull();
+    expect(askAt('10:55')).toBeNull();
+    expect(askAt('10:56')).toMatchObject({ quickJob, mechanic: { id: 1 } });
+  });
+
+  it('a paused job far past its estimate is not believed either', () => {
+    const paused = (workedMinutes) =>
+      makeMechanic(2, {
+        currentJob: makeRunningJob(15, '10:30'),
+        pausedJob: makeJob(60, '09:00', { status: 'PAUSED', workedMinutes }),
+      });
+    expect(ask([quickJob], [busyFor(180), paused(75)], '10:40')).toBeNull();
+    expect(ask([quickJob], [busyFor(180), paused(76)], '10:40')?.mechanic.id).toBe(1);
+  });
+
   it('a mechanic who is free soon but lacks the skill does not count', () => {
     const wrongSkill = busyFor(55, 2, { skills: ['paint'] });
     expect(ask([quickJob], [busyFor(180), wrongSkill], '10:40')).not.toBeNull();
