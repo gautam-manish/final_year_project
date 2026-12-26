@@ -23,6 +23,10 @@ const serviceSchema = new mongoose.Schema(
 );
 
 // "Oil change" exists once for bikes and once for cars, so the pair is unique.
-serviceSchema.index({ name: 1, vehicleType: 1 }, { unique: true });
+// Strength 2 compares without capitals, as for the parts.
+serviceSchema.index(
+  { name: 1, vehicleType: 1 },
+  { unique: true, name: 'unique_name', collation: { locale: 'en', strength: 2 } },
+);
 
 export const Service = mongoose.model('Service', serviceSchema);

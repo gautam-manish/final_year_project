@@ -16,8 +16,8 @@ await connectDatabase();
 
 if (process.argv.includes('--reset')) {
   await mongoose.connection.dropDatabase();
-  await buildIndexes();
 }
+await buildIndexes();
 
 if (await User.exists({})) {
   console.log('The database already has data, so nothing was changed.');
