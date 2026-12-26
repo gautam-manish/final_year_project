@@ -17,10 +17,7 @@ const DAY_NAMES = ['Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesda
 // Working minutes from minute 0 until this date, rounded down to a whole minute.
 export function toWorkingMinutes(date, settings) {
   const { open, dayLength } = openingHours(settings);
-  const utcMinutes = Math.floor(new Date(date).getTime() / MS_PER_MINUTE);
-  const localMinutes = utcMinutes + KATHMANDU_OFFSET_MINUTES;
-  const day = Math.floor(localMinutes / MINUTES_PER_DAY);
-  const minuteOfDay = localMinutes % MINUTES_PER_DAY;
+  const { day, minuteOfDay } = nepalTime(date);
 
   const minutesBeforeToday = countOpenDaysBefore(day, settings) * dayLength;
   if (!isOpenDay(day, settings)) return minutesBeforeToday;
@@ -61,6 +58,23 @@ export function workingDay(workingMinutes, settings) {
   return {
     dayStart: toStartDate(firstMinute, settings),
     dayEnd: toEndDate(firstMinute + dayLength, settings),
+  };
+}
+
+// True while the garage is open.
+export function isOpenAt(date, settings) {
+  const { open, dayLength } = openingHours(settings);
+  const { day, minuteOfDay } = nepalTime(date);
+  return isOpenDay(day, settings) && minuteOfDay >= open && minuteOfDay < open + dayLength;
+}
+
+// The day, counted from day 0, and the minutes since midnight in Nepal.
+function nepalTime(date) {
+  const utcMinutes = Math.floor(new Date(date).getTime() / MS_PER_MINUTE);
+  const localMinutes = utcMinutes + KATHMANDU_OFFSET_MINUTES;
+  return {
+    day: Math.floor(localMinutes / MINUTES_PER_DAY),
+    minuteOfDay: localMinutes % MINUTES_PER_DAY,
   };
 }
 

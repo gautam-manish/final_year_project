@@ -1,6 +1,6 @@
 // Test 5 of the specification through the real API, with a clock moved by the test.
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
-import { stopDatabase } from './helpers.js';
+import { startDatabase, stopDatabase } from './helpers.js';
 import { answer, clock, openGarage, press, time, workOf } from './liveSchedulerHelpers.js';
 
 let garage;
@@ -9,6 +9,7 @@ let long120;
 let quick;
 
 beforeAll(async () => {
+  await startDatabase();
   garage = await openGarage({ changeover: 0 });
 });
 

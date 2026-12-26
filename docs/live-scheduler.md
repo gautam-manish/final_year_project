@@ -27,8 +27,8 @@ be asked once they have worked for 30 minutes, and nobody presses a button at th
 
 ## Why a job is never given out twice
 
-- **One run at a time.** `inTurn()` puts each piece of work behind the one before it. Answers and
-  Resume use the same line, so they never mix with a run.
+- **One run at a time.** `inTurn()` puts each piece of work behind the one before it. Answers,
+  Resume and a mechanic going off duty use the same line, so they never mix with a run.
 - **A check at the moment of saving.** The manager may cancel a job between loading and saving. So
   the job is read again inside a transaction and is only given out if it is still `READY`.
 
@@ -52,7 +52,7 @@ stateDiagram-v2
 - **Not safe to stop**, or no answer. This mechanic is not asked again for 15 minutes. The run that
   follows may ask another mechanic.
 - **No longer needed.** Another mechanic became free and got the quick job, the quick job was
-  cancelled, or the long job is finished.
+  cancelled, the long job is finished, or the garage has closed.
 
 ## The return rule
 

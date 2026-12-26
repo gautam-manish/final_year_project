@@ -1,11 +1,13 @@
 // The queue page, the decision log, quotes, access and the comparison through the API.
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Job } from '../src/models/Job.js';
 import { runScheduler } from '../src/scheduler/schedulerService.js';
-import { stopDatabase } from './helpers.js';
+import { startDatabase, stopDatabase } from './helpers.js';
 import { clock, openGarage, press, time, workOf } from './liveSchedulerHelpers.js';
 
 let garage;
+
+beforeAll(startDatabase);
 
 beforeEach(async () => {
   garage = await openGarage();
@@ -16,6 +18,7 @@ afterAll(async () => {
   await stopDatabase();
 });
 
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const statusOf = async (job) => (await Job.findById(job._id)).status;
 
 describe('the queue', () => {
@@ -24,6 +27,22 @@ describe('the queue', () => {
     await Promise.all([runScheduler(), runScheduler(), runScheduler()]);
     const statuses = await Promise.all(jobs.map(statusOf));
     expect(statuses).toEqual(['ASSIGNED', 'ASSIGNED', 'READY']);
+  });
+
+  it('gives no job to a mechanic who goes off duty at the same moment', async () => {
+    const ramesh = `/api/mechanics/${garage.rameshId}`;
+    await garage.manager.put(`/api/mechanics/${garage.sitaId}`).send({ onDuty: false });
+    // A little later each time, to hit the moment between the scheduler's reading and saving.
+    for (let delay = 0; delay < 45; delay += 3) {
+      const [job, change] = await Promise.all([
+        garage.register(40),
+        wait(delay).then(() => garage.manager.put(ramesh).send({ onDuty: false })),
+      ]);
+      // Either they left first and got nothing, or they have the job and cannot leave.
+      expect(await statusOf(job)).toBe(change.status === 200 ? 'READY' : 'ASSIGNED');
+      await garage.manager.post(`/api/jobs/${job._id}/cancel`);
+      await garage.manager.put(ramesh).send({ onDuty: true });
+    }
   });
 
   it('shows the waiting jobs with score, wait and ready time', async () => {

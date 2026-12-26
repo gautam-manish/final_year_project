@@ -52,8 +52,9 @@ Where the project differs from [the specification](spec.md), or fills a gap in i
 
 - **Every run also sets the first quote.** A job can become ready by registration, approval or a
   delivery. Setting the quote in the run covers all three in one place.
-- **A question expires after 5 real minutes, also at closing time.** It is about a person looking at
-  a phone, so the normal clock fits better than working minutes.
+- **A question expires after 5 real minutes, and at closing time it is withdrawn.** It is about a
+  person looking at a phone, so the normal clock fits better than working minutes. Nobody is asked
+  while the garage is closed.
 - **"Need 5 minutes" is fixed, not a setting.** The text of the button says 5 minutes.
 - **If the rules no longer hold when the mechanic says yes, the question is withdrawn** and the
   mechanic is told to carry on. The spec asks for the second check but not for what follows.

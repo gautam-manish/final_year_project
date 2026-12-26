@@ -39,7 +39,7 @@ export async function schedule(date) {
   await updatePrompts(date, garage.settings);
   await saveFirstQuotes(garage);
   await assignJobs(garage, date);
-  await withdrawPrompts(date);
+  await withdrawPrompts(date, garage.settings);
   await askToPause(date);
 }
 

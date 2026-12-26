@@ -1,12 +1,14 @@
 // Questions to mechanics and the return rule through the API.
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Job } from '../src/models/Job.js';
 import { Prompt } from '../src/models/Prompt.js';
 import { runScheduler } from '../src/scheduler/schedulerService.js';
-import { stopDatabase } from './helpers.js';
+import { startDatabase, stopDatabase } from './helpers.js';
 import { answer, clock, openGarage, press, workOf } from './liveSchedulerHelpers.js';
 
 let garage;
+
+beforeAll(startDatabase);
 
 beforeEach(async () => {
   garage = await openGarage();
@@ -77,6 +79,17 @@ describe('questions', () => {
     const response = await answer(garage.ramesh, 'ACCEPT');
     expect(response.body.error.code).toBe('NO_PAUSE_NEEDED');
     expect((await workOf(garage.ramesh)).current.status).toBe('IN_PROGRESS');
+  });
+
+  it('asks nobody while the garage is closed, and withdraws an open question at closing', async () => {
+    await askRamesh();
+    await garage.manager.put('/api/settings').send({ closeTime: '10:42' });
+    await clock('10:41');
+    expect(await promptStatuses()).toEqual(['PENDING']);
+    await clock('10:42');
+    expect(await promptStatuses()).toEqual(['CANCELLED']);
+    await clock('12:00');
+    expect(await promptStatuses()).toEqual(['CANCELLED']);
   });
 
   it('refuses an answer to the question of another mechanic or to a closed one', async () => {
