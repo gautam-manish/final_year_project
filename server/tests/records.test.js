@@ -104,6 +104,20 @@ describe('records', () => {
     expect((await manager.get('/api/customers/%E0%A4%A')).status).toBe(400);
   });
 
+  it('refuses impossible numbers', async () => {
+    const service = `/api/services/${garage.puncture.id}`;
+    for (const [address, field] of [
+      [service, 'estimateMinutes'],
+      [service, 'labourPrice'],
+      [`/api/parts/${garage.patch.id}`, 'reorderLevel'],
+      ['/api/settings', 'diagnosisMinutes'],
+    ]) {
+      const response = await manager.put(address).send({ [field]: 2000000000 });
+      expect(response.status).toBe(400);
+      expect(response.body.error.fields[field]).toMatch(/^Enter /);
+    }
+  });
+
   it('adds stock and records the movement', async () => {
     const id = garage.patch.id;
     const part = await manager.post(`/api/parts/${id}/stock-in`).send({ quantity: 5 });

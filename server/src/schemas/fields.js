@@ -7,10 +7,16 @@ export const requiredText = (message) =>
 export const recordId = (message = 'Choose one from the list.') =>
   z.string(message).regex(/^[0-9a-f]{24}$/i, message).toLowerCase();
 
-export const wholeNumber = (min, message) => z.number(message).int(message).min(min, message);
+// The limits are those of the forms in the client.
+export function wholeNumber(min, max, message = `Enter a whole number from ${min} to ${max}.`) {
+  return z.number(message).int(message).min(min, message).max(max, message);
+}
+
+// How long a service or a repair takes: at most 40 hours.
+export const estimateMinutes = wholeNumber(1, 2400);
 
 // Money is kept in paisa, so it is always a whole number.
-export const money = wholeNumber(0, 'Enter an amount of zero or more.');
+export const money = wholeNumber(0, 999999999, 'Enter an amount from 0 to 9999999.99 rupees.');
 
 export const skillList = z
   .array(requiredText('Enter the skill.').toLowerCase())
