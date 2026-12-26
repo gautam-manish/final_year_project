@@ -82,7 +82,7 @@ full number of the vehicle in hand also stands under the mechanic's name.
 
 ## The bars of the comparison
 
-Each small chart shows one measure. The longest bar takes 85% of the width, the others are in
+Each small chart shows one measure. The longest bar leaves room for its number, the others are in
 proportion, and all start at zero. Every bar has its number beside it, so nothing must be guessed.
 Our own algorithm is green, also where it does worse than the others.
 
