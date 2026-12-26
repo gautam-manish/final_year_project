@@ -200,7 +200,8 @@ What they show:
 
 What to keep in mind: the simulated mechanics always agree to pause, everyone can do every job,
 and nobody has a deadline. The garage starts empty and some work is left after the week, so the
-measured utilisation (77%) is below the planned 85%.
+measured utilisation (77%) is below the planned 85%
+([the numbers](viva.md#results)).
 
 ## Related files
 

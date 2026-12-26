@@ -2,27 +2,8 @@
 
 ## Job status
 
-```mermaid
-stateDiagram-v2
-    [*] --> READY: all parts reserved
-    [*] --> WAITING_PARTS: parts are short
-    [*] --> WAITING_APPROVAL: repair from a diagnosis
-    WAITING_APPROVAL --> READY: customer approves
-    WAITING_APPROVAL --> WAITING_PARTS: approved, parts short
-    WAITING_PARTS --> READY: stock becomes free
-    READY --> ASSIGNED: scheduler picks a mechanic
-    READY --> IN_PROGRESS: quick job accepted
-    ASSIGNED --> IN_PROGRESS: Start
-    IN_PROGRESS --> PAUSED: mechanic pauses
-    PAUSED --> IN_PROGRESS: Resume
-    IN_PROGRESS --> DONE: Done or diagnosis sent
-    WAITING_APPROVAL --> CANCELLED: decline or cancel
-    WAITING_PARTS --> CANCELLED: cancel
-    READY --> CANCELLED: cancel
-    ASSIGNED --> CANCELLED: cancel
-    DONE --> [*]
-    CANCELLED --> [*]
-```
+The statuses and the changes between them are drawn in the
+[job status diagram](diagrams.md#job-status).
 
 This table is written once, in `services/jobStatus.js`. Any other change is refused with
 HTTP 409. Every change is added to the job's `history` with the time and the person.

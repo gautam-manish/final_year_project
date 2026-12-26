@@ -104,3 +104,7 @@ Where the project differs from [the specification](spec.md), or fills a gap in i
 - **The question to pause takes the whole page of the mechanic.** A customer waits for the answer,
   and big buttons cannot be missed or hit by mistake.
 - **"Utilisation" has no bar chart.** It is the same for all four algorithms, so bars would show nothing.
+
+## Related files
+
+- [Project specification](spec.md), [ideas not built](ideas.md)

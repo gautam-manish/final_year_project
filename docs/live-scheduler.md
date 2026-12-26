@@ -34,6 +34,9 @@ be asked once they have worked for 30 minutes, and nobody presses a button at th
 
 ## A question to a mechanic
 
+The messages between the pages and the server are in the
+[interruption diagram](diagrams.md#an-interruption-message-by-message).
+
 ```mermaid
 stateDiagram-v2
     [*] --> PENDING: a quick job waits
@@ -72,13 +75,8 @@ of work and 20 minutes of pause. The budget was 36 minutes, so 16 are left. It e
 
 ## The demo
 
-```bash
-npm run demo -- --reset
-```
-
-This deletes all data and makes a busy day: Ramesh is 45 minutes into a clutch repair, Sita is busy
-with a full servicing, two jobs wait, and one waits for a part. Register a puncture repair and
-Ramesh is asked to pause. The command prints the steps.
+`npm run demo -- --reset` makes a busy day in which a puncture repair causes a question to a
+mechanic. The [walkthrough](walkthrough.md#part-2-the-whole-system) goes through it step by step.
 
 ## Related files
 
