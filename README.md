@@ -52,6 +52,9 @@ npm run dev
 
 Open <http://localhost:5173>.
 
+`npm run seed` keeps the garage's real opening hours, so outside them (or on Saturday) waiting times
+stand still. To try things at any hour, use `npm run demo -- --reset` (it deletes the data first).
+
 | Demo sign-in | Email | Password |
 |---|---|---|
 | Manager | manager@garageflow.test | manager-demo-2026 |

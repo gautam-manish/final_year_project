@@ -89,6 +89,9 @@ npm run seed
 This fills the database with demo data: sign-ins, customers, vehicles, services, parts and a week
 of finished jobs.
 
+`npm run seed` keeps the garage's real opening hours, so outside them (or on Saturday) waiting times
+stand still. To try things at any hour, use `npm run demo -- --reset` (it deletes the data first).
+
 ```bash
 npm run dev
 ```
