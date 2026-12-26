@@ -72,9 +72,10 @@ describe('records', () => {
     // Its own number, and a number that only begins the same, are fine.
     const own = await manager.put(address).send({ registrationNo: 'BA12CHA 3456' });
     expect(own.status).toBe(200);
-    const longer = await manager.post('/api/vehicles').send({ ...vehicle, registrationNo: 'BA 2 PA 456' });
-    expect(longer.status).toBe(201);
-    await manager.delete(`/api/vehicles/${longer.body._id}`);
+    const other = { ...vehicle, registrationNo: 'BA 2 PA 456' };
+    const added = await manager.post('/api/vehicles').send(other);
+    expect(added.status).toBe(201);
+    await manager.delete(`/api/vehicles/${added.body._id}`);
     await manager.put(address).send({ registrationNo: 'BA 12 CHA 3456' });
   });
 
