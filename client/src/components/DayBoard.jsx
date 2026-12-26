@@ -29,12 +29,12 @@ export function DayBoard({ now, dayStart, dayEnd, mechanics }) {
   return (
     <section aria-label="The day of each mechanic" className="border-y border-line bg-paper">
       <div className="overflow-x-auto">
-        <div className="min-w-[46rem] pr-7">
+        <div className="min-w-[46rem] pr-4">
           <div className="flex text-sm text-muted">
             <span className={`${NAME_CELL} py-2`}>{formatDay(board.start)}</span>
             <div className="relative flex-1">
-              {board.hours.map((hour) => (
-                <span key={hour} className="absolute top-2 -translate-x-1/2" style={{ left: `${positionOn(board, hour)}%` }}>{formatTime(hour)}</span>
+              {board.hours.filter((hour) => hour < board.end).map((hour) => (
+                <span key={hour} className="absolute top-2 pl-1" style={{ left: `${positionOn(board, hour)}%` }}>{formatTime(hour)}</span>
               ))}
             </div>
           </div>

@@ -22,10 +22,11 @@ function MyWork({ work: { current, paused, next, prompt }, reload }) {
   const [busy, setBusy] = useState(false);
 
   // For the buttons that need no form: Start, Resume and the answers to a prompt.
-  async function send(path, body) {
+  async function send(path, body, message) {
     setBusy(true);
     try {
       await api.post(path, body);
+      if (message) toast.success(message);
     } catch (error) {
       toast.error(error.message);
     }
@@ -41,7 +42,12 @@ function MyWork({ work: { current, paused, next, prompt }, reload }) {
     await reload();
   }
 
-  if (prompt) return <InterruptionPrompt prompt={prompt} busy={busy} onAnswer={(answer) => send(`/prompts/${prompt._id}/answer`, { answer })} />;
+  function answerPrompt(answer) {
+    const message = answer === 'LATER' ? 'You are asked again in 5 minutes' : undefined;
+    return send(`/prompts/${prompt._id}/answer`, { answer }, message);
+  }
+
+  if (prompt) return <InterruptionPrompt prompt={prompt} busy={busy} onAnswer={answerPrompt} />;
 
   return (
     <div className="space-y-10">

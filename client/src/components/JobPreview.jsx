@@ -55,7 +55,7 @@ function PreviewText({ isComplete, preview, problem }) {
   const shortParts = parts.filter((line) => line.available < line.quantity);
   return (
     <>
-      {readyFrom && <p className="text-3xl leading-tight font-semibold">{readyRange(readyFrom, readyTo)}</p>}
+      {readyFrom && <p className="text-2xl leading-tight font-semibold">{readyRange(readyFrom, readyTo)}</p>}
       <dl className="mt-4 grid grid-cols-[1fr_auto] gap-y-1">
         <dt className="text-muted">Work</dt>
         <dd className="text-right">{formatMinutes(estimateMinutes)}</dd>
