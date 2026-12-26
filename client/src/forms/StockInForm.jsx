@@ -11,7 +11,7 @@ export function StockInForm({ part, onSave, onCancel }) {
 
   return (
     <form onSubmit={form.submit} noValidate>
-      <p className="mb-4 text-muted">There are {part.onHand} now. Jobs that wait for this part get it first, the oldest job before the others.</p>
+      <p className="mb-4 text-muted">In stock now: {part.onHand}. Jobs that wait for this part get it first, the oldest job before the others.</p>
       <Field label="How many came in" unit={part.unit} inputMode="numeric" autoFocus {...form.bind('quantity')} />
       <FormActions form={form} saveLabel="Add to stock" onCancel={onCancel} />
     </form>
