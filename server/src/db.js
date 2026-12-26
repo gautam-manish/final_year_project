@@ -2,7 +2,14 @@ import mongoose from 'mongoose';
 import { config } from './config.js';
 
 export async function connectDatabase() {
-  await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 5000 });
+  try {
+    await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 5000 });
+  } catch (error) {
+    if (error.name !== 'MongooseServerSelectionError') throw error;
+    console.error('Cannot reach MongoDB. Is it running? Start it with: docker compose up -d');
+    console.error('If it is running, compare MONGODB_URI in server/.env with server/.env.example.');
+    process.exit(1);
+  }
   await buildIndexes();
 }
 
