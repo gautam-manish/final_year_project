@@ -20,7 +20,7 @@ worker and an examiner would.
 |---|---|---|---|
 | 1 | Fresh start | Clone, `npm run setup`, `npm run seed` twice, `npm run dev` | Pass |
 | 2 | Get new code | `git pull` and `npm run setup` on a used folder | Pass: `server/.env` kept |
-| 3 | Automated tests | `npm test` from the clone | Pass, 206 tests |
+| 3 | Automated tests | `npm test` from the clone | Pass: 206 tests, 207 with the later fixes |
 | 4 | Roles | Every address called with the wrong role and signed out | Pass |
 | 5 | Wrong input to the server | Missing and wrong values, broken JSON, very large body, unknown ids, injection in the sign-in | Pass |
 | 6 | Life of a job | Diagnosis, approve, decline, cancel, start, done, resume, steps in the wrong order | Pass |
@@ -63,7 +63,7 @@ Each fixed one was tried again with the same steps. Where a picture has two part
 | 7 | A long word without spaces pushed the page wider than the window | Fixed |
 | 8 | The queue board did not show which vehicle a mechanic is on when the job is short | Fixed |
 | 9 | "engine oil" could be added beside "Engine oil", and the stock was split | Fixed |
-| 10 | With such doubles already saved, the fix for 9 stopped the server, and `npm run seed -- --reset` stopped before deleting them | Open |
+| 10 | With such doubles already saved, the fix for 9 stopped the server, and `npm run seed -- --reset` stopped before deleting them | Fixed |
 
 ![Failure 1, before and after](images/testing/plate-twice.png)
 
@@ -78,6 +78,9 @@ Each fixed one was tried again with the same steps. Where a picture has two part
 ![Failure 8, before and after](images/testing/queue-board.png)
 
 ![Failure 9, before and after](images/testing/part-twice.png)
+
+Failure 10 has no picture. Over such doubles the server and `npm run seed` now stop with two lines
+that name the collection and give the command that starts again.
 
 ## Noticed, not changed
 
