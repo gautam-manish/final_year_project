@@ -4,6 +4,8 @@ import { requireRole } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { Job } from '../models/Job.js';
 import { ROLES } from '../models/User.js';
+import { viewMyWork } from '../scheduler/myWork.js';
+import { resumeJob } from '../scheduler/pauseAndResume.js';
 import { diagnosisSchema, doneSchema, jobSchema } from '../schemas/jobs.js';
 import { previewJob } from '../services/jobQuote.js';
 import { approveJob, cancelJob, createJob, declineJob } from '../services/jobs.js';
@@ -15,7 +17,7 @@ const managerOnly = requireRole(ROLES.MANAGER);
 const mechanicOnly = requireRole(ROLES.MECHANIC);
 
 jobRoutes.post('/preview', managerOnly, validate(jobSchema), async (req, res) => {
-  res.json(await previewJob(req.body));
+  res.json(await previewJob(req.body, new Date()));
 });
 
 jobRoutes.post('/', managerOnly, validate(jobSchema), async (req, res) => {
@@ -52,6 +54,12 @@ jobRoutes.post('/:id/start', mechanicOnly, async (req, res) => {
 jobRoutes.post('/:id/done', mechanicOnly, validate(doneSchema), async (req, res) => {
   const job = await completeJob(req.params.id, req.user._id, req.body.parts, new Date());
   res.json(await jobDetails(job._id, req.user));
+});
+
+jobRoutes.post('/:id/resume', mechanicOnly, async (req, res) => {
+  const now = new Date();
+  await resumeJob(req.params.id, req.user._id, now);
+  res.json(await viewMyWork(req.user._id, now));
 });
 
 jobRoutes.post('/:id/diagnosis', mechanicOnly, validate(diagnosisSchema), async (req, res) => {

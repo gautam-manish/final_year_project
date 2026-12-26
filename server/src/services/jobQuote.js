@@ -4,6 +4,7 @@ import { Part } from '../models/Part.js';
 import { Service } from '../models/Service.js';
 import { ROLES, User } from '../models/User.js';
 import { Vehicle } from '../models/Vehicle.js';
+import { readyDatesOfNewJob } from '../scheduler/readyTimes.js';
 import { getSettings } from './settings.js';
 
 const DIAGNOSIS_SKILLS = ['general'];
@@ -65,7 +66,7 @@ export async function quoteJob({ vehicle: vehicleId, services, needsDiagnosis })
 }
 
 // The quote as the "new job" page shows it, with the stock of each part.
-export async function previewJob(input) {
+export async function previewJob(input, now) {
   const { work } = await quoteJob(input);
   const found = await Part.find({ _id: { $in: work.parts.map((line) => line.part) } });
   const parts = work.parts.map((line) => {
@@ -74,10 +75,16 @@ export async function previewJob(input) {
     return { ...line, part: { _id, name, unit }, available };
   });
   const partsTotal = parts.reduce((total, line) => total + line.quantity * line.unitPrice, 0);
+  const partsShort = parts.some((line) => line.available < line.quantity);
+  // Without the parts nobody can say when the job will start.
+  const readyTimes = partsShort
+    ? { readyFrom: null, readyTo: null }
+    : await readyDatesOfNewJob({ work, deadline: input.deadline }, now);
   return {
     ...work,
     parts,
     total: work.labourPrice + partsTotal,
-    partsShort: parts.some((line) => line.available < line.quantity),
+    partsShort,
+    ...readyTimes,
   };
 }

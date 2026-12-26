@@ -1,6 +1,6 @@
 // Real dates and working minutes. 27 December 2026 is a Sunday; Saturday is closed.
 import { describe, expect, it } from 'vitest';
-import { toEndDate, toStartDate, toWorkingMinutes } from '../src/scheduler/clock.js';
+import { toEndDate, toStartDate, toWorkingMinutes, workingDay } from '../src/scheduler/clock.js';
 import { defaultSettings as settings } from '../src/scheduler/defaultSettings.js';
 
 const nepal = (day, clockTime) => new Date(`2026-12-${day}T${clockTime}:00+05:45`);
@@ -34,6 +34,14 @@ describe('the working clock', () => {
     const closing = toWorkingMinutes(nepal(27, '18:00'), settings);
     expect(toEndDate(closing, settings)).toEqual(nepal(27, '18:00'));
     expect(toStartDate(closing, settings)).toEqual(nepal(28, '09:00'));
+  });
+
+  it('knows the opening and closing time of a day, and shows the next one after closing', () => {
+    const noon = toWorkingMinutes(nepal(27, '12:00'), settings);
+    const sunday = { dayStart: nepal(27, '09:00'), dayEnd: nepal(27, '18:00') };
+    expect(workingDay(noon, settings)).toEqual(sunday);
+    const friday = toWorkingMinutes(nepal(25, '19:00'), settings);
+    expect(workingDay(friday, settings)).toEqual(sunday);
   });
 
   it('turns every open minute of two weeks into a number and back', () => {
