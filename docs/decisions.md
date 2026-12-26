@@ -8,6 +8,8 @@ Where the project differs from [the specification](spec.md), or fills a gap in i
   on any computer without a compiler.
 - **The database container uses port 27018.** The usual port 27017 may already be taken by
   another MongoDB on the same computer.
+- **Node.js 22.22 or newer.** The spec names no version. React Router 8 needs this one, and the
+  other packages accept it too.
 
 ## Server and data
 
