@@ -62,21 +62,22 @@ Each fixed one was tried again with the same steps. Where a picture has two part
 | 6 | A provincial number plate was cut off on the mechanic's phone | Fixed |
 | 7 | A long word without spaces pushed the page wider than the window | Fixed |
 | 8 | The queue board did not show which vehicle a mechanic is on when the job is short | Fixed |
-| 9 | "engine oil" could be added beside "Engine oil", and the stock was split | Open |
+| 9 | "engine oil" could be added beside "Engine oil", and the stock was split | Fixed |
+| 10 | With such doubles already saved, the fix for 9 stopped the server, and `npm run seed -- --reset` stopped before deleting them | Open |
 
 ![Failure 1, before and after](images/testing/plate-twice.png)
 
 ![Failure 3, before and after](images/testing/huge-minutes.png)
 
-![Failure 5](images/testing/settings-save.png)
+![Failure 5, before and after](images/testing/settings-save.png)
 
-![Failure 6](images/testing/plate-phone.png)
+![Failure 6, before and after](images/testing/plate-phone.png)
 
-![Failure 7](images/testing/long-word.png)
+![Failure 7, before and after](images/testing/long-word.png)
 
-![Failure 8](images/testing/queue-board.png)
+![Failure 8, before and after](images/testing/queue-board.png)
 
-![Failure 9](images/testing/part-twice.png)
+![Failure 9, before and after](images/testing/part-twice.png)
 
 ## Noticed, not changed
 
