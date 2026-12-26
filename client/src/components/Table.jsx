@@ -18,7 +18,7 @@ export function Table({ columns, rows, empty, label }) {
           {rows.map((row) => (
             <tr key={row._id} className="border-b border-line last:border-0 hover:bg-ground">
               {columns.map((column) => (
-                <td key={column.title} className={`py-2.5 align-top ${place(column)}`}>{column.cell(row)}</td>
+                <td key={column.title} className={`py-2.5 align-baseline ${place(column)}`}>{column.cell(row)}</td>
               ))}
             </tr>
           ))}
