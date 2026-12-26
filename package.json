@@ -9,6 +9,7 @@
   "scripts": {
     "setup": "node scripts/setup.js",
     "seed": "npm run seed --prefix server --",
+    "demo": "npm run demo --prefix server --",
     "dev": "node scripts/dev.js",
     "test": "npm test --prefix server"
   }

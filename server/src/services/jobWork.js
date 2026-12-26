@@ -12,6 +12,7 @@ import { consumeParts } from './reservation.js';
 import { getSettings } from './settings.js';
 import { retryWaitingJobs } from './waitingJobs.js';
 
+// A job can only be acted on by the mechanic it is given to.
 export async function loadOwnJob(jobId, mechanicId, session) {
   const job = await loadJob(jobId, session);
   if (!job.mechanic?.equals(mechanicId)) {
@@ -89,7 +90,7 @@ async function createRepair(diagnosis, result, { mechanicId, now, session }) {
     customer: diagnosis.customer,
     vehicle: diagnosis.vehicle,
     reportedProblem: diagnosis.reportedProblem,
-    diagnosisNotes: result.finding,
+    diagnosisNotes: result.diagnosisNotes,
     estimateMinutes: result.estimateMinutes,
     requiredSkills: result.requiredSkills,
     parts: lines,
@@ -103,18 +104,18 @@ async function createRepair(diagnosis, result, { mechanicId, now, session }) {
 
 // Finishes a diagnosis and, unless none is needed, creates the repair job.
 export async function submitDiagnosis(jobId, mechanicId, result, now) {
-  if (!result.noRepairNeeded) await requireSkilledMechanic(result.requiredSkills);
+  if (result.repairNeeded) await requireSkilledMechanic(result.requiredSkills);
   const settings = await getSettings();
 
   const outcome = await inTransaction(async (session) => {
     const job = await loadOwnJob(jobId, mechanicId, session);
     requireStatus(job, 'IN_PROGRESS');
     if (job.type !== 'DIAGNOSIS') throw conflict('NOT_A_DIAGNOSIS', 'This job is not a diagnosis.');
-    job.diagnosisNotes = result.finding;
+    job.diagnosisNotes = result.diagnosisNotes;
     finishWork(job, { mechanicId, now, settings });
     await job.save({ session });
     const context = { mechanicId, now, session };
-    const repair = result.noRepairNeeded ? null : await createRepair(job, result, context);
+    const repair = result.repairNeeded ? await createRepair(job, result, context) : null;
     return { job, repair };
   });
   await announceChange('diagnosis done');
