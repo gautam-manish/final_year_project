@@ -29,8 +29,8 @@ export function statusWord(status) {
 export function StatusMark({ status }) {
   const { word, color, shape } = STATUSES[status];
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap ${color}`}>
-      <svg viewBox="0 0 12 12" className="size-3 shrink-0 fill-current" strokeWidth="1.75" aria-hidden="true">{shape}</svg>
+    <span className={`inline-flex items-baseline gap-1.5 ${color}`}>
+      <svg viewBox="0 0 12 12" className="size-3 shrink-0 translate-y-px fill-current" strokeWidth="1.75" aria-hidden="true">{shape}</svg>
       {word}
     </span>
   );

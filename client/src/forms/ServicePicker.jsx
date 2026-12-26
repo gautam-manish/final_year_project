@@ -3,7 +3,7 @@ import { formatMinutes, formatMoney } from '../format.js';
 import { useLoad } from '../hooks/useLoad.js';
 
 // The catalogue for one type of vehicle, as a list to tick. `chosen` is a list of ids.
-export function ServicePicker({ vehicleType, chosen, onChange }) {
+export function ServicePicker({ vehicleType, chosen, error, onChange }) {
   const services = useLoad(`/services?vehicleType=${vehicleType}`);
 
   function toggle(id) {
@@ -28,6 +28,7 @@ export function ServicePicker({ vehicleType, chosen, onChange }) {
           </ul>
         )}
       </Loaded>
+      {error && <p role="alert" className="mt-1.5 text-sm text-danger">{error}</p>}
       <p className="mt-1.5 text-sm text-muted max-sm:hidden">Prices are for labour and parts together.</p>
     </div>
   );

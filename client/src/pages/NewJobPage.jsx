@@ -50,10 +50,10 @@ export function NewJobPage() {
           </Step>
           {job.vehicle && (
             <>
-              <Step title="Work" error={errors.services}>
+              <Step title="Work">
                 <ChoiceButtons label="What does the vehicle need?" choices={KINDS} value={job.kind} onChange={(kind) => change({ kind })} />
                 {job.kind === 'SERVICES' && (
-                  <ServicePicker vehicleType={job.vehicle.type} chosen={job.services} onChange={(services) => change({ services })} />
+                  <ServicePicker vehicleType={job.vehicle.type} chosen={job.services} error={errors.services} onChange={(services) => change({ services })} />
                 )}
                 <Field
                   className="mt-5"

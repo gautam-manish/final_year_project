@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Button } from '../components/Button.jsx';
 import { JobLink } from '../components/JobLink.jsx';
 import { Loaded } from '../components/Loaded.jsx';
@@ -20,20 +20,31 @@ const COLUMNS = [
   { title: 'Status', cell: (job) => <StatusMark status={job.status} /> },
 ];
 
+const PAGE_SIZE = 20; // as in the server's listJobs()
+
 export function JobsPage() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
-  const jobs = useLoad(`/jobs?${new URLSearchParams({ search, status })}`, 10);
+  const [page, setPage] = useState(1);
+  const jobs = useLoad(`/jobs?${new URLSearchParams({ search, status, page })}`, 10);
+
+  const searchFor = useCallback((text) => {
+    setSearch(text);
+    setPage(1);
+  }, []);
 
   return (
     <>
       <PageHeader title="All jobs"><Button to="/jobs/new" look="main">New job</Button></PageHeader>
       <div className="flex flex-wrap gap-x-3">
-        <SearchBox label="Job number, number plate or customer" onSearch={setSearch} />
+        <SearchBox label="Job number or number plate" onSearch={searchFor} />
         <select
           aria-label="Status"
           value={status}
-          onChange={(event) => setStatus(event.target.value)}
+          onChange={(event) => {
+            setStatus(event.target.value);
+            setPage(1);
+          }}
           className="mb-4 h-10 rounded border border-edge bg-paper px-2.5"
         >
           <option value="">Every status</option>
@@ -41,10 +52,25 @@ export function JobsPage() {
         </select>
       </div>
       <Loaded from={jobs}>
-        {({ items }) => (
-          <Table label="Jobs" columns={COLUMNS} rows={items} empty={search || status ? 'No job matches.' : 'No jobs yet. Register the first one.'} />
+        {({ items, total }) => (
+          <>
+            <Table label="Jobs" columns={COLUMNS} rows={items} empty={search || status ? 'No job matches.' : 'No jobs yet. Register the first one.'} />
+            <Pages page={page} total={total} onChange={setPage} />
+          </>
         )}
       </Loaded>
     </>
+  );
+}
+
+function Pages({ page, total, onChange }) {
+  const lastPage = Math.ceil(total / PAGE_SIZE);
+  if (lastPage <= 1) return null;
+  return (
+    <div className="mt-4 flex items-center gap-3">
+      <Button disabled={page === 1} onClick={() => onChange(page - 1)}>Newer</Button>
+      <span className="text-muted">Page {page} of {lastPage}</span>
+      <Button disabled={page === lastPage} onClick={() => onChange(page + 1)}>Older</Button>
+    </div>
   );
 }

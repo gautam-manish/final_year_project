@@ -28,13 +28,13 @@ export function WorkCard({ title, job, children }) {
   );
 }
 
-function WorkedTime({ job: { status, workedMinutes, estimateMinutes } }) {
+function WorkedTime({ job: { status, workedSoFar, estimateMinutes } }) {
   if (status === 'ASSIGNED') return <p className="mt-4">Usually takes {formatMinutes(estimateMinutes)}</p>;
-  const isLate = workedMinutes > estimateMinutes;
-  const share = Math.min(100, (workedMinutes / estimateMinutes) * 100);
+  const isLate = workedSoFar > estimateMinutes;
+  const share = Math.min(100, (workedSoFar / estimateMinutes) * 100);
   return (
     <div className="mt-4">
-      <p className={isLate ? 'text-amber' : ''}>{formatMinutes(workedMinutes)} of about {formatMinutes(estimateMinutes)}</p>
+      <p className={isLate ? 'text-amber' : ''}>{formatMinutes(workedSoFar)} of about {formatMinutes(estimateMinutes)}</p>
       <div aria-hidden="true" className="mt-1.5 h-2 bg-line">
         <div className={`h-full ${isLate || status === 'PAUSED' ? 'bg-amber' : 'bg-brand'}`} style={{ width: `${share}%` }} />
       </div>
