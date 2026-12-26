@@ -66,7 +66,7 @@ place in percent = (time - start of the board) / (length of the board) × 100
 
 A bar from 10:00 to 11:00 on a board from 09:00 to 18:00 begins at 11.1% and is 11.1% wide. Solid
 bars are work already done, dashed bars are expected, and the thin amber band is a pause. If the
-garage is open for more than 10 hours, the board shows only the hours around the bars.
+garage is open for more than 10 hours, the board shows ten of them, always with the present.
 
 ## The bars of the comparison
 

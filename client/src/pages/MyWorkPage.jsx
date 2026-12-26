@@ -18,7 +18,9 @@ export function MyWorkPage() {
 }
 
 function MyWork({ work: { current, paused, next, prompt }, reload }) {
-  const [finishing, setFinishing] = useState(false);
+  // The id of the job whose last form is open. If another job comes meanwhile, the form is gone,
+  // so nobody finishes a job they have not begun.
+  const [finishingId, setFinishingId] = useState(null);
   const [busy, setBusy] = useState(false);
 
   // For the buttons that need no form: Start, Resume and the answers to a prompt.
@@ -41,11 +43,12 @@ function MyWork({ work: { current, paused, next, prompt }, reload }) {
       details,
     );
     toast.success(`${current.jobNumber} finished`);
-    setFinishing(false);
+    setFinishingId(null);
     await reload();
   }
 
   function answerPrompt(answer) {
+    setFinishingId(null);
     const message = answer === 'LATER' ? 'You are asked again in 5 minutes' : undefined;
     return send(`/prompts/${prompt._id}/answer`, { answer }, message);
   }
@@ -69,7 +72,7 @@ function MyWork({ work: { current, paused, next, prompt }, reload }) {
               Start
             </Button>
           ) : (
-            <Button look="main" size="large" onClick={() => setFinishing(true)}>
+            <Button look="main" size="large" onClick={() => setFinishingId(current._id)}>
               {current.type === 'DIAGNOSIS' ? 'Write what you found' : 'Done'}
             </Button>
           )}
@@ -105,15 +108,15 @@ function MyWork({ work: { current, paused, next, prompt }, reload }) {
           </p>
         </section>
       )}
-      {finishing && current && (
+      {current && current._id === finishingId && (
         <Dialog
           title={current.type === 'DIAGNOSIS' ? 'What did you find?' : 'What did you use?'}
-          onClose={() => setFinishing(false)}
+          onClose={() => setFinishingId(null)}
         >
           {current.type === 'DIAGNOSIS' ? (
-            <DiagnosisForm onSave={finish} onCancel={() => setFinishing(false)} />
+            <DiagnosisForm onSave={finish} onCancel={() => setFinishingId(null)} />
           ) : (
-            <DoneForm job={current} onSave={finish} onCancel={() => setFinishing(false)} />
+            <DoneForm job={current} onSave={finish} onCancel={() => setFinishingId(null)} />
           )}
         </Dialog>
       )}

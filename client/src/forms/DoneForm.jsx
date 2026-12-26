@@ -3,10 +3,10 @@ import { FormActions } from '../components/FormActions.jsx';
 import { Loaded } from '../components/Loaded.jsx';
 import { useForm } from '../hooks/useForm.js';
 import { useLoad } from '../hooks/useLoad.js';
-import { partLines } from './fields.js';
+import { usedPartLines } from './fields.js';
 import { PartLines } from './PartLines.jsx';
 
-const doneSchema = z.object({ parts: partLines });
+const doneSchema = z.object({ parts: usedPartLines });
 
 // The mechanic confirms the parts really used. The rest goes back on the shelf.
 export function DoneForm({ job, onSave, onCancel }) {
@@ -14,10 +14,14 @@ export function DoneForm({ job, onSave, onCancel }) {
   const firstLines = job.parts.map(({ part, quantity }) => ({ part: part._id, quantity }));
   const form = useForm(doneSchema, { parts: firstLines }, sendUsedParts);
 
-  function sendUsedParts(values) {
-    return onSave({
-      parts: values.parts.map(({ part, quantity }) => ({ part, usedQty: quantity })),
-    });
+  function sendUsedParts({ parts: lines }) {
+    const used = lines.map(({ part, quantity }) => ({ part, usedQty: quantity }));
+    // The server counts a planned part that is not mentioned as used. So a part the mechanic
+    // took off the list must be sent with a zero, or the customer would pay for it.
+    const notUsed = job.parts
+      .filter((planned) => !lines.some((line) => line.part === planned.part._id))
+      .map((planned) => ({ part: planned.part._id, usedQty: 0 }));
+    return onSave({ parts: [...used, ...notUsed] });
   }
 
   return (

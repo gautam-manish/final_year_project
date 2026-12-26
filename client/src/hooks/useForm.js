@@ -10,7 +10,7 @@ export function useForm(schema, firstValues, save) {
 
   function set(name, value) {
     setValues((old) => ({ ...old, [name]: value }));
-    setErrors((old) => ({ ...old, [name]: undefined }));
+    setErrors((old) => withoutErrorsOf(name, old));
   }
 
   function bind(name) {
@@ -45,6 +45,14 @@ export function useForm(schema, firstValues, save) {
   }
 
   return { values, errors, message, saving, set, bind, submit };
+}
+
+// A changed list also loses the errors of its lines: "parts" clears "parts.0.quantity" as well.
+function withoutErrorsOf(name, errors) {
+  const others = Object.entries(errors).filter(
+    ([field]) => field !== name && !field.startsWith(`${name}.`),
+  );
+  return Object.fromEntries(others);
 }
 
 // Zod gives a list of problems. A form needs the first one for each field: { 'parts.0.quantity': '...' }.

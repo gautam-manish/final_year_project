@@ -10,7 +10,9 @@ const CANCELLABLE = ['WAITING_PARTS', 'READY', 'ASSIGNED'];
 
 // The buttons that fit the status. The server checks again whether the step is allowed.
 export function JobActions({ job, reload }) {
+  // Which question is open: 'cancel', 'decline' or none.
   const [asking, setAsking] = useState(null);
+  const [approving, setApproving] = useState(false);
 
   async function send(action, message) {
     await api.post(`/jobs/${job._id}/${action}`);
@@ -20,11 +22,19 @@ export function JobActions({ job, reload }) {
   }
 
   async function approve() {
+    setApproving(true);
     try {
-      await send('approve', 'Approved. The repair is in the queue.');
+      const { status } = await api.post(`/jobs/${job._id}/approve`);
+      await reload();
+      toast.success(
+        status === 'WAITING_PARTS'
+          ? 'Approved. The repair waits for parts.'
+          : 'Approved. The repair is in the queue.',
+      );
     } catch (error) {
       toast.error(error.message);
     }
+    setApproving(false);
   }
 
   return (
@@ -37,7 +47,7 @@ export function JobActions({ job, reload }) {
       {job.status === 'WAITING_APPROVAL' && (
         <>
           <Button onClick={() => setAsking('decline')}>Customer declines</Button>
-          <Button look="main" onClick={approve}>
+          <Button look="main" busy={approving} onClick={approve}>
             Customer approves
           </Button>
         </>

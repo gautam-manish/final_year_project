@@ -64,8 +64,15 @@ function PreviewText({ isComplete, preview, problem }) {
 
   const { estimateMinutes, readyFrom, readyTo, parts, total } = preview;
   const shortParts = parts.filter((line) => line.available < line.quantity);
+  const nobodyCanDoIt = !readyFrom && shortParts.length === 0;
   return (
     <>
+      {nobodyCanDoIt && (
+        <p className="text-amber">
+          Nobody on duty can do this work, so there is no ready time yet. The job waits until a
+          mechanic with the skill is on duty.
+        </p>
+      )}
       {readyFrom && (
         <p className="text-2xl leading-tight font-semibold">{readyRange(readyFrom, readyTo)}</p>
       )}

@@ -27,22 +27,23 @@ export function paisaToInput(paisa) {
   return paisa === undefined ? '' : String(paisa / 100);
 }
 
-// The lines of PartLines.jsx, for a catalogue service and for a diagnosis.
-export const partLines = z
-  .array(
-    z.object({
-      part: z.string().min(1, 'Choose a part or remove the line'),
-      quantity: wholeNumber({ min: 1, max: 100 }),
-    }),
-  )
-  .superRefine((lines, context) => {
-    lines.forEach((line, index) => {
-      if (lines.findIndex((other) => other.part === line.part) < index) {
-        context.addIssue({
-          code: 'custom',
-          path: [index, 'part'],
-          message: 'This part is already in the list',
-        });
+// The lines of PartLines.jsx: every line needs a part, and no part stands there twice.
+function listOfParts({ fewest }) {
+  const line = z.object({
+    part: z.string().min(1, 'Choose a part or remove the line'),
+    quantity: wholeNumber({ min: fewest, max: 100 }),
+  });
+  return z.array(line).superRefine((lines, context) => {
+    lines.forEach(({ part }, index) => {
+      if (lines.findIndex((other) => other.part === part) < index) {
+        const message = 'This part is already in the list';
+        context.addIssue({ code: 'custom', path: [index, 'part'], message });
       }
     });
   });
+}
+
+// What a job needs, for a catalogue service and for a diagnosis.
+export const partLines = listOfParts({ fewest: 1 });
+// What was really used on a job. That can be none.
+export const usedPartLines = listOfParts({ fewest: 0 });
