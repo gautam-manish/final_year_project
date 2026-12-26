@@ -28,7 +28,7 @@ const MOVEMENT_COLUMNS = [
   { title: 'Quantity', right: true, cell: (movement) => withSign(movement.change) },
   {
     title: 'Job',
-    cell: (movement) => movement.job && <Link to={`/jobs/${movement.job._id}`} className="underline underline-offset-2">{movement.job.jobNumber}</Link>,
+    cell: (movement) => movement.job && <Link to={`/jobs/${movement.job._id}`} className="link">{movement.job.jobNumber}</Link>,
   },
   { title: 'By', office: true, cell: (movement) => movement.user?.name },
 ];
@@ -43,7 +43,7 @@ export function PartPage() {
   return <Loaded from={part}>{(data) => <Part part={data} reload={part.reload} />}</Loaded>;
 }
 
-// `open` says which dialog is open: 'stock in', 'edit', 'delete' or none.
+// `open` says which dialog is open: 'stock in', 'edit', 'remove' or none.
 function Part({ part, reload }) {
   const [open, setOpen] = useState(null);
   const movements = useLoad(`/parts/${part._id}/movements`);
@@ -64,27 +64,28 @@ function Part({ part, reload }) {
     close();
   }
 
-  async function deletePart() {
+  async function removePart() {
     await api.delete(`/parts/${part._id}`);
-    toast.success(`${part.name} deleted`);
+    toast.success(`${part.name} removed`);
     navigate('/parts');
   }
 
   return (
     <>
       <PageHeader title={part.name} back={{ to: '/parts', label: 'Parts' }}>
-        <Button look="danger" onClick={() => setOpen('delete')}>Delete</Button>
+        <Button look="danger" onClick={() => setOpen('remove')}>Remove</Button>
         <Button onClick={() => setOpen('edit')}>Edit part</Button>
         <Button look="main" onClick={() => setOpen('stock in')}>Add stock</Button>
       </PageHeader>
       <Facts
         facts={[
-          ['In stock', `${part.onHand} ${part.unit}`],
+          ['In stock', part.onHand],
           ['Reserved for jobs', part.reserved],
           ['Free to use', part.available],
           ['Level', <StockLevel part={part} />],
           ['Warn at', part.reorderLevel],
-          ['Price', formatMoney(part.price)],
+          ['Counted in', part.unit],
+          ['Price for one', formatMoney(part.price)],
         ]}
       />
 
@@ -105,9 +106,9 @@ function Part({ part, reload }) {
           <PartForm part={part} saveLabel="Save part" onSave={savePart} onCancel={close} />
         </Dialog>
       )}
-      {open === 'delete' && (
-        <ConfirmDialog title={`Delete ${part.name}?`} confirmLabel="Delete part" onConfirm={deletePart} onClose={close}>
-          <p>A part that a service or a job uses cannot be deleted.</p>
+      {open === 'remove' && (
+        <ConfirmDialog title={`Remove ${part.name}?`} confirmLabel="Remove part" onConfirm={removePart} onClose={close}>
+          <p>It leaves the parts list. Old jobs and bills still show it.</p>
         </ConfirmDialog>
       )}
     </>

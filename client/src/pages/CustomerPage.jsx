@@ -20,7 +20,7 @@ export function CustomerPage() {
   return <Loaded from={customer}>{(data) => <Customer customer={data} reload={customer.reload} />}</Loaded>;
 }
 
-// `open` says which dialog is open: 'customer', 'delete', 'new vehicle' or a vehicle to change.
+// `open` says which dialog is open: 'customer', 'remove', 'new vehicle' or a vehicle to change.
 function Customer({ customer, reload }) {
   const [open, setOpen] = useState(null);
   const navigate = useNavigate();
@@ -42,9 +42,9 @@ function Customer({ customer, reload }) {
     close();
   }
 
-  async function deleteCustomer() {
+  async function removeCustomer() {
     await api.delete(`/customers/${customer._id}`);
-    toast.success(`${customer.name} deleted`);
+    toast.success(`${customer.name} removed`);
     navigate('/customers');
   }
 
@@ -55,7 +55,7 @@ function Customer({ customer, reload }) {
     {
       title: 'Change',
       right: true,
-      cell: (vehicle) => <button type="button" className="text-brand underline underline-offset-2" onClick={() => setOpen(vehicle)}>Edit</button>,
+      cell: (vehicle) => <button type="button" className="link" onClick={() => setOpen(vehicle)}>Edit</button>,
     },
   ];
 
@@ -63,7 +63,7 @@ function Customer({ customer, reload }) {
     <>
       <PageHeader title={customer.name} back={{ to: '/customers', label: 'Customers' }} note={[customer.phone, customer.address].filter(Boolean).join(', ')}>
         <Button onClick={() => setOpen('customer')}>Edit customer</Button>
-        <Button look="danger" onClick={() => setOpen('delete')}>Delete</Button>
+        <Button look="danger" onClick={() => setOpen('remove')}>Remove</Button>
       </PageHeader>
 
       <div className="mt-8 mb-3 flex items-end justify-between">
@@ -77,9 +77,9 @@ function Customer({ customer, reload }) {
           <CustomerForm customer={customer} saveLabel="Save customer" onSave={saveCustomer} onCancel={close} />
         </Dialog>
       )}
-      {open === 'delete' && (
-        <ConfirmDialog title={`Delete ${customer.name}?`} confirmLabel="Delete customer" onConfirm={deleteCustomer} onClose={close}>
-          <p>This also deletes their vehicles. A customer who has had a job here cannot be deleted.</p>
+      {open === 'remove' && (
+        <ConfirmDialog title={`Remove ${customer.name}?`} confirmLabel="Remove customer" onConfirm={removeCustomer} onClose={close}>
+          <p>They leave the customer list. Old jobs and bills still show the name.</p>
         </ConfirmDialog>
       )}
       {(open === 'new vehicle' || open?._id) && (

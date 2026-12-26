@@ -6,7 +6,7 @@ export function SignOutButton() {
   return (
     <button
       type="button"
-      className="rounded py-1 text-muted underline underline-offset-2 hover:text-ink"
+      className="link py-1 text-muted"
       onClick={() => signOut().catch((error) => toast.error(error.message))}
     >
       Sign out

@@ -12,23 +12,22 @@ import { skillWords } from '../forms/SkillsField.jsx';
 import { useLoad } from '../hooks/useLoad.js';
 
 export function MechanicsPage() {
-  const mechanics = useLoad('/mechanics');
+  const mechanics = useLoad('/mechanics?includeInactive=true');
   // null, 'new' or the mechanic who is being changed.
   const [editing, setEditing] = useState(null);
   const close = () => setEditing(null);
 
   async function saveMechanic(details) {
     if (editing === 'new') await api.post('/mechanics', details);
-    else await api.put(`/mechanics/${editing._id}`, { ...details, onDuty: editing.onDuty && details.active });
+    else await api.put(`/mechanics/${editing._id}`, details);
     await mechanics.reload();
     toast.success(`${details.name} saved`);
     close();
   }
 
   async function changeDuty(mechanic) {
-    const { name, email, skills, active, onDuty } = mechanic;
     try {
-      await api.put(`/mechanics/${mechanic._id}`, { name, email, skills, active, onDuty: !onDuty });
+      await api.put(`/mechanics/${mechanic._id}`, { onDuty: !mechanic.onDuty });
       await mechanics.reload();
     } catch (error) {
       toast.error(error.message);
@@ -39,7 +38,7 @@ export function MechanicsPage() {
     {
       title: 'Name',
       cell: (mechanic) => (
-        <button type="button" className="text-left font-medium underline-offset-2 hover:underline" onClick={() => setEditing(mechanic)}>
+        <button type="button" className="link font-medium" onClick={() => setEditing(mechanic)}>
           {mechanic.name}
         </button>
       ),

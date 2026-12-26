@@ -51,6 +51,19 @@
   }
 }
 
+@layer components {
+  /* A name or a word that opens something. */
+  .link {
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-color: var(--color-edge);
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
 @layer utilities {
   /* The words "Loading" appear only when an answer is slow, so quick pages do not flicker. */
   .appear-late {

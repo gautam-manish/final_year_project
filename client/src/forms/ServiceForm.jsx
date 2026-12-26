@@ -17,7 +17,7 @@ const serviceSchema = z.object({
   active: z.boolean(),
 });
 
-export function ServiceForm({ service, parts, saveLabel, onSave, onCancel }) {
+export function ServiceForm({ service, parts, skills, saveLabel, onSave, onCancel }) {
   const form = useForm(serviceSchema, firstValuesOf(service), onSave);
 
   return (
@@ -28,11 +28,12 @@ export function ServiceForm({ service, parts, saveLabel, onSave, onCancel }) {
           {Object.entries(VEHICLE_TYPES).map(([type, word]) => <option key={type} value={type}>{word}</option>)}
         </Field>
         <Field label="Estimated time" unit="minutes" inputMode="numeric" {...form.bind('estimateMinutes')} />
-        <Field label="Labour price" unit="Rs" inputMode="decimal" {...form.bind('labourPrice')} />
+        <Field label="Labour price" before="Rs" inputMode="decimal" {...form.bind('labourPrice')} />
       </div>
       <div className="mt-5 space-y-5">
         <SkillsField
           label="Skills needed"
+          skills={skills}
           value={form.values.requiredSkills}
           error={form.errors.requiredSkills}
           onChange={(skills) => form.set('requiredSkills', skills)}

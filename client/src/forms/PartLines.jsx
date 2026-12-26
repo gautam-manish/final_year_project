@@ -42,6 +42,7 @@ export function PartLines({ lines, parts, errors, onChange }) {
           </div>
         );
       })}
+      {errors.parts && <p className="mb-2 text-sm text-danger">{errors.parts}</p>}
       <Button onClick={() => onChange([...lines, { part: '', quantity: '1' }])}>Add a part</Button>
     </fieldset>
   );

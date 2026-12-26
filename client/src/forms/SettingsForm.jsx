@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { CheckBox, Field } from '../components/Field.jsx';
 import { FormActions } from '../components/FormActions.jsx';
 import { useForm } from '../hooks/useForm.js';
-import { wholeNumber } from './fields.js';
+import { moneyInPaisa, paisaToInput, wholeNumber } from './fields.js';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -22,8 +22,10 @@ const ESTIMATE_MINUTES = [
   ['diagnosisMinutes', 'Length of a diagnosis', 'The same for every vehicle.'],
 ];
 
+const NEVER_ZERO = ['quickJobMax', 'longJobMin', 'promptExpiry', 'diagnosisMinutes'];
 const minutes = Object.fromEntries(
-  [...INTERRUPTION_MINUTES, ...ESTIMATE_MINUTES].map(([name]) => [name, wholeNumber({ max: 600 })]),
+  [...INTERRUPTION_MINUTES, ...ESTIMATE_MINUTES]
+    .map(([name]) => [name, wholeNumber({ min: NEVER_ZERO.includes(name) ? 1 : 0, max: 600 })]),
 );
 const percentToShare = wholeNumber({ max: 100 }).transform((percent) => percent / 100);
 
@@ -32,9 +34,10 @@ const settingsSchema = z
     ...minutes,
     interruptionBudgetPct: percentToShare,
     learningRate: percentToShare,
+    diagnosisPrice: moneyInPaisa,
     openTime: z.iso.time({ precision: -1, error: 'Choose a time' }),
     closeTime: z.iso.time({ precision: -1, error: 'Choose a time' }),
-    closedDays: z.array(z.number()).max(6, 'The garage must open on at least one day'),
+    closedDays: z.array(z.string()).max(6, 'The garage must open on at least one day'),
   })
   .refine((settings) => settings.openTime < settings.closeTime, { path: ['closeTime'], message: 'Closing must be later than opening' })
   .refine((settings) => settings.quickJobMax < settings.longJobMin, { path: ['longJobMin'], message: 'A long job must be longer than a quick one' });
@@ -44,7 +47,7 @@ export function SettingsForm({ settings, onSave }) {
   const { closedDays } = form.values;
 
   function toggleDay(day) {
-    form.set('closedDays', closedDays.includes(day) ? closedDays.filter((one) => one !== day) : [...closedDays, day].sort());
+    form.set('closedDays', closedDays.includes(day) ? closedDays.filter((one) => one !== day) : [...closedDays, day]);
   }
 
   return (
@@ -55,8 +58,8 @@ export function SettingsForm({ settings, onSave }) {
         <fieldset className="sm:col-span-2">
           <legend className="mb-1.5 font-medium">Closed on</legend>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
-            {WEEKDAYS.map((name, day) => (
-              <CheckBox key={name} label={name} checked={closedDays.includes(day)} onChange={() => toggleDay(day)} />
+            {WEEKDAYS.map((day) => (
+              <CheckBox key={day} label={day} checked={closedDays.includes(day)} onChange={() => toggleDay(day)} />
             ))}
           </div>
           {form.errors.closedDays && <p className="mt-1 text-sm text-danger">{form.errors.closedDays}</p>}
@@ -81,6 +84,7 @@ export function SettingsForm({ settings, onSave }) {
           inputMode="numeric"
           {...form.bind('learningRate')}
         />
+        <Field label="Price of a diagnosis" before="Rs" hint="Copied to each new diagnosis." inputMode="decimal" {...form.bind('diagnosisPrice')} />
       </Section>
       <div className="border-t border-line"><FormActions form={form} saveLabel="Save settings" /></div>
     </form>
@@ -107,6 +111,7 @@ function toInputs(settings) {
   return {
     ...settings,
     interruptionBudgetPct: Math.round(settings.interruptionBudgetPct * 100),
+    diagnosisPrice: paisaToInput(settings.diagnosisPrice),
     learningRate: Math.round(settings.learningRate * 100),
   };
 }

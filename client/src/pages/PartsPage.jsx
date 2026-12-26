@@ -17,8 +17,8 @@ const COLUMNS = [
     title: 'Part',
     cell: (part) => (
       <>
-        <Link to={`/parts/${part._id}`} className="font-medium underline-offset-2 hover:underline">{part.name}</Link>
-        <span className="text-muted"> per {part.unit}</span>
+        <Link to={`/parts/${part._id}`} className="link font-medium">{part.name}</Link>
+        <span className="text-muted max-md:block"> per {part.unit}</span>
       </>
     ),
   },

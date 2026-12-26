@@ -16,8 +16,9 @@ function partWords(lines) {
 }
 
 export function CataloguePage() {
-  const services = useLoad('/services');
+  const services = useLoad('/services?includeInactive=true');
   const parts = useLoad('/parts');
+  const skills = useLoad('/skills');
   // null, 'new' or the service that is being changed.
   const [editing, setEditing] = useState(null);
   const close = () => setEditing(null);
@@ -35,7 +36,7 @@ export function CataloguePage() {
       title: 'Service',
       cell: (service) => (
         <>
-          <button type="button" className="text-left font-medium underline-offset-2 hover:underline" onClick={() => setEditing(service)}>
+          <button type="button" className="link font-medium" onClick={() => setEditing(service)}>
             {service.name}
           </button>
           {!service.active && <span className="text-muted"> (not offered)</span>}
@@ -64,6 +65,7 @@ export function CataloguePage() {
               <ServiceForm
                 service={editing === 'new' ? null : editing}
                 parts={items}
+                skills={skills.data?.items ?? []}
                 saveLabel="Save service"
                 onSave={saveService}
                 onCancel={close}

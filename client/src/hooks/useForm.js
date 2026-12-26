@@ -30,8 +30,10 @@ export function useForm(schema, firstValues, save) {
     try {
       await save(checked.data);
     } catch (error) {
-      setErrors(error.fields ?? {});
-      setMessage(error.message);
+      const fields = error.fields ?? {};
+      setErrors(fields);
+      // The same words beside the field and under the form would only be noise.
+      if (!Object.values(fields).includes(error.message)) setMessage(error.message);
     } finally {
       setSaving(false);
     }

@@ -25,9 +25,10 @@ export function PartForm({ part, saveLabel, onSave, onCancel }) {
       <div className="space-y-4">
         <Field label="Name" autoComplete="off" {...form.bind('name')} />
         <Field label="Counted in" hint="For example piece, litre or set" autoComplete="off" {...form.bind('unit')} />
-        <Field label="Price for one" unit="Rs" inputMode="decimal" {...form.bind('price')} />
+        <Field label="Price for one" before="Rs" inputMode="decimal" {...form.bind('price')} />
         <Field
           label="Warn when only this many are left"
+          unit={form.values.unit}
           inputMode="numeric"
           {...form.bind('reorderLevel')}
         />

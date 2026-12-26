@@ -1,18 +1,21 @@
 import { useId } from 'react';
 
-const BOX = 'w-full rounded border bg-paper px-2.5 text-ink disabled:bg-ground disabled:text-muted';
+const BOX = 'rounded border bg-paper px-2.5 text-ink disabled:bg-ground disabled:text-muted';
 
 // One labelled input with its hint and its error. `as` can also be "select" or "textarea".
-export function Field({ label, hint, error, unit, as: Input = 'input', children, className = '', ...rest }) {
+// `before` and `unit` are words beside a short number, like "Rs" and "minutes".
+export function Field({ label, hint, error, before, unit, as: Input = 'input', children, className = '', ...rest }) {
   const id = useId();
   const height = Input === 'textarea' ? 'min-h-24 py-2' : 'h-10';
+  const width = before || unit ? 'w-28' : rest.type === 'time' ? 'w-36' : 'w-full';
   return (
     <div className={className}>
       <label htmlFor={id} className="mb-1 block font-medium">{label}</label>
       <div className="flex items-center gap-2">
+        {before && <span className="shrink-0 text-muted">{before}</span>}
         <Input
           id={id}
-          className={`${BOX} ${height} ${error ? 'border-danger' : 'border-edge'}`}
+          className={`${BOX} ${height} ${width} ${error ? 'border-danger' : 'border-edge'}`}
           aria-invalid={Boolean(error)}
           aria-describedby={error || hint ? `${id}-note` : undefined}
           {...rest}
