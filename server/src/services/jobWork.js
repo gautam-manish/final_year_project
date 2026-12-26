@@ -3,7 +3,7 @@ import { inTransaction } from '../db.js';
 import { AppError, conflict, invalidField } from '../errors.js';
 import { Job } from '../models/Job.js';
 import { Part } from '../models/Part.js';
-import { toWorkingMinutes } from '../scheduler/clock.js';
+import { minutesBetween } from '../scheduler/clock.js';
 import { announceChange } from './changes.js';
 import { requireSkilledMechanic } from './jobQuote.js';
 import { loadJob } from './jobs.js';
@@ -39,8 +39,7 @@ export async function startJob(jobId, mechanicId, now) {
 function finishWork(job, { mechanicId, now, settings }) {
   moveJob(job, 'DONE', { at: now, by: mechanicId });
   job.finishedAt = now;
-  job.workedMinutes +=
-    toWorkingMinutes(now, settings) - toWorkingMinutes(job.lastResumedAt, settings);
+  job.workedMinutes += minutesBetween(job.lastResumedAt, now, settings);
 }
 
 // A planned part the mechanic does not mention counts as used as planned.
