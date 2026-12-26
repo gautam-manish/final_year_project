@@ -46,7 +46,7 @@ A list answers `{ "items": [...] }`; lists of records hide switched-off ones unl
 |---|---|---|
 | `POST /api/auth/login`, `/logout`, `GET /api/auth/me` | anyone | Sign in, out, who am I |
 | `GET`, `POST /api/customers`; `GET`, `PUT`, `DELETE /api/customers/:id` | manager | Customers; `?search=` name, phone or plate; each customer includes its vehicles |
-| the same five for `/api/vehicles` | manager | Vehicles; `?search=` registration, `?customer=` |
+| the same five for `/api/vehicles` | manager | Vehicles; `?search=` registration, `?customer=`. Spaces and dashes do not matter: `BA-78-PA-9043` is the same plate as `BA 78 PA 9043` |
 | the same five for `/api/services` | manager | Catalogue; `?vehicleType=` |
 | the same five for `/api/mechanics` | manager | Mechanics, their skills and duty |
 | `GET /api/parts` | both | Parts; a mechanic gets no prices |

@@ -165,14 +165,13 @@ Skip the `docker compose` commands and continue with `npm run seed`.
 | What you see | Why | What to do |
 |---|---|---|
 | `Cannot connect to the Docker daemon` (on Windows, `error during connect`) | Docker is not running | Start Docker Desktop, wait until it is ready, run the command again |
-| `MongooseServerSelectionError` with `ECONNREFUSED` or `ReplicaSetNoPrimary` | The database is not running or not ready | `docker compose up -d`, then wait for `healthy` in `docker compose ps` |
+| `Cannot reach MongoDB` or `ECONNREFUSED` | The database is not running or not ready | `docker compose up -d`, then wait for `healthy` in `docker compose ps` |
 | `Transaction numbers are only allowed on a replica set member or mongos` | `MONGODB_URI` points to a plain MongoDB without a replica set | Use the Docker database or Atlas |
 | `node: bad option: --env-file=.env`, or `EBADENGINE` warnings | Node.js is too old | Install 22.22 or newer and open a new terminal |
 | `port is already allocated` | Another program uses port 27018 | Stop that program or the other container |
-| `EADDRINUSE`, `Port 5173 is already in use`, or `Found another Vite dev process` | The app is already running, or another program uses port 4000 or 5173 | Close the other window. To find the program, see below |
+| `Port 4000 is already in use`, `Port 5173 is already in use`, or `Found another Vite dev process` | The app is already running, or another program uses the port | Close the other window. To find the program, see below |
 | PowerShell: `running scripts is disabled on this system` | Windows blocks the `npm` script | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or use Command Prompt |
 | `The database already has data` | `seed` never overwrites | Add `-- --reset` if you want a fresh start |
-| `git pull` refuses because of `client/package-lock.json` | npm rewrote that file during setup | `git checkout -- client/package-lock.json`, then pull |
 
 To find the program on a port in Windows (the last number of the line is its process number):
 

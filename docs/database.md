@@ -3,25 +3,7 @@
 MongoDB with Mongoose. Every collection has `createdAt` and `updatedAt`. Money is a whole
 number of **paisa** (NPR 650 is stored as `65000`), so sums never have rounding errors.
 
-## How the collections are linked
-
-```mermaid
-erDiagram
-    CUSTOMER ||--o{ VEHICLE : owns
-    CUSTOMER ||--o{ JOB : "is billed for"
-    VEHICLE ||--o{ JOB : "is worked on in"
-    JOB }o--o{ SERVICE : "is made of"
-    JOB |o--o| JOB : "diagnosis leads to repair"
-    SERVICE }o--o{ PART : needs
-    JOB }o--o{ PART : uses
-    PART ||--o{ STOCKMOVEMENT : "has history"
-    JOB ||--o{ STOCKMOVEMENT : causes
-    USER ||--o{ JOB : "works on"
-    CUSTOMER ||--o{ BILL : pays
-    JOB ||--o| BILL : "visit billed by"
-```
-
-`SETTINGS` and `COUNTER` are not linked to anything.
+How the collections are linked is drawn in the [ER diagram](diagrams.md#the-database-er).
 
 ## The collections
 
@@ -35,6 +17,8 @@ erDiagram
 | `stockmovements` | One line for every change of stock | So the manager can see why a count is what it is |
 | `jobs` | One job card | Estimate, skills, part prices and labour price are **copied** in, so changing the catalogue later does not change an old job. Each part line has the planned, reserved and used quantity. The status history is inside the job |
 | `bills` | Bill number, the visit's first job, lines, discount, total, paid or not | Lines are copied from the jobs. The first job is unique, so a visit cannot be billed twice |
+| `prompts` | One question to a mechanic to pause: quick job, long job, answer | So that a question survives a restart, and a "no" is remembered |
+| `decisions` | What the scheduler chose, why, and the jobs compared | For "Why this order?" |
 | `settings` | One document with the garage's rules and hours | Passed to the scheduler, so no rule is written into the code |
 | `counters` | The last job number and bill number | Lets MongoDB hand out each number only once |
 
