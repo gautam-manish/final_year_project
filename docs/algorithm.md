@@ -93,6 +93,7 @@ simulator can use the same code.
 | `isSomeoneFreeSoon` | Is a suitable mechanic free within 15 minutes? Then nobody has to pause. |
 | `canPauseFor` | May this mechanic's current job pause for this quick job? |
 | `budgetLeft` | The pause minutes a long job still has. |
+| `workedSoFar` | The work done on a job, without its pauses. |
 | `remainingMinutes` | The work a job still needs. A job past its estimate counts as 5 more minutes. |
 | `timeUntilFree` | The rest of the current job plus the rest of the paused job. |
 | `forecast` | Plays the queue forward: the mechanic who is free first takes their next job, again and again. |

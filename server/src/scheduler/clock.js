@@ -29,6 +29,11 @@ export function toWorkingMinutes(date, settings) {
   return minutesBeforeToday + minutesToday;
 }
 
+// The working minutes between two dates.
+export function minutesBetween(from, to, settings) {
+  return toWorkingMinutes(to, settings) - toWorkingMinutes(from, settings);
+}
+
 // The real date when a piece of work at this working minute STARTS.
 // Closing time and the next opening time are the same working minute; a start means the opening.
 export function toStartDate(workingMinutes, settings) {
