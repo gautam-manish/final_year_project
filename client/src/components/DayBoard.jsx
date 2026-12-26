@@ -50,6 +50,7 @@ export function DayBoard({ now, dayStart, dayEnd, mechanics }) {
             <div key={mechanic._id} className="flex border-t border-line">
               <div className={`${NAME_CELL} py-3`}>
                 <p className="font-medium">{mechanic.name}</p>
+                <JobInHand mechanic={mechanic} />
                 <p className="text-sm text-muted">{stateOf(mechanic)}</p>
               </div>
               <div className="relative flex-1">
@@ -96,7 +97,7 @@ function Bar({ bar: { job, kind, from, to }, board }) {
         role="img"
         aria-label={words}
         title={words}
-        className="absolute bottom-1 h-1.5 bg-amber"
+        className="absolute top-14 h-1.5 bg-amber"
         style={place}
       />
     );
@@ -119,6 +120,17 @@ function Bar({ bar: { job, kind, from, to }, board }) {
 function labelFor(plate, width) {
   if (width >= 13) return plate;
   return width >= 4 ? plate.slice(-4) : '';
+}
+
+// A bar can be too narrow for its number, so the vehicle also stands under the name.
+function JobInHand({ mechanic: { current, paused } }) {
+  const job = current ?? paused;
+  if (!job) return null;
+  return (
+    <Link to={`/jobs/${job._id}`} className="link font-condensed font-semibold">
+      {job.vehicle.registrationNo}
+    </Link>
+  );
 }
 
 function stateOf({ onDuty, current, paused }) {
