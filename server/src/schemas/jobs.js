@@ -13,7 +13,10 @@ export const jobSchema = z
       .transform((ids) => [...new Set(ids)]),
     reportedProblem: z.string().trim().max(500, 'This is too long.').optional(),
     // Only when the customer really needs the vehicle by then.
-    deadline: z.coerce.date('Choose a date and time.').optional(),
+    deadline: z.iso
+      .datetime({ offset: true, error: 'Choose a date and time.' })
+      .refine((text) => new Date(text) > new Date(), 'The deadline must be later than now.')
+      .optional(),
   })
   .refine((job) => job.needsDiagnosis || job.services.length > 0, {
     path: ['services'],
@@ -30,19 +33,19 @@ export const doneSchema = z.object({
     .default([]),
 });
 
-const finding = z
+const diagnosisNotes = z
   .string('Write what you found.')
   .trim()
   .min(1, 'Write what you found.')
   .max(500, 'This is too long.');
 
 export const diagnosisSchema = z.discriminatedUnion(
-  'noRepairNeeded',
+  'repairNeeded',
   [
-    z.object({ noRepairNeeded: z.literal(true), finding }),
+    z.object({ repairNeeded: z.literal(false), diagnosisNotes }),
     z.object({
-      noRepairNeeded: z.literal(false),
-      finding,
+      repairNeeded: z.literal(true),
+      diagnosisNotes,
       estimateMinutes: wholeNumber(1, 'Enter the minutes the repair takes.'),
       requiredSkills: skillList.refine((skills) => skills.length > 0, 'Choose a skill.'),
       parts: z.array(

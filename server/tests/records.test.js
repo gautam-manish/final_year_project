@@ -50,6 +50,8 @@ describe('records', () => {
     expect((await manager.get('/api/customers?search=hari')).body.items).toHaveLength(1);
     expect((await manager.get('/api/customers?search=984100')).body.items).toHaveLength(1);
     expect((await manager.get('/api/customers?search=.*')).body.items).toHaveLength(0);
+    const byPlate = await manager.get('/api/customers?search=ba 12 cha');
+    expect(byPlate.body.items[0].vehicles).toHaveLength(2);
     const found = await manager.get('/api/vehicles?search=ba2pa');
     expect(found.body.items.map((v) => v.registrationNo)).toEqual(['BA 2 PA 4561']);
     expect(found.body.items[0].customer.name).toBe('Hari Thapa');
