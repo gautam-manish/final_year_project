@@ -58,15 +58,24 @@ describe('records', () => {
   });
 
   it('refuses the same registration number twice, however it is spaced', async () => {
-    const response = await manager.post('/api/vehicles').send({
-      customer: garage.customer.id,
-      type: 'BIKE',
-      registrationNo: 'ba 2  pa 4561',
-      make: 'Honda',
-      model: 'Shine',
-    });
-    expect(response.status).toBe(409);
-    expect(response.body.error.fields.registrationNo).toBeDefined();
+    const customer = garage.customer.id;
+    const vehicle = { customer, type: 'BIKE', make: 'Honda', model: 'Shine' };
+    const address = `/api/vehicles/${garage.car.id}`;
+    for (const registrationNo of ['ba 2  pa 4561', 'BA2PA4561', 'BA-2-PA-4561']) {
+      const added = await manager.post('/api/vehicles').send({ ...vehicle, registrationNo });
+      const changed = await manager.put(address).send({ registrationNo });
+      for (const response of [added, changed]) {
+        expect(response.status).toBe(409);
+        expect(response.body.error.fields.registrationNo).toContain('BA 2 PA 4561');
+      }
+    }
+    // Its own number, and a number that only begins the same, are fine.
+    const own = await manager.put(address).send({ registrationNo: 'BA12CHA 3456' });
+    expect(own.status).toBe(200);
+    const longer = await manager.post('/api/vehicles').send({ ...vehicle, registrationNo: 'BA 2 PA 456' });
+    expect(longer.status).toBe(201);
+    await manager.delete(`/api/vehicles/${longer.body._id}`);
+    await manager.put(address).send({ registrationNo: 'BA 12 CHA 3456' });
   });
 
   it('switches off a record in use and deletes one that is not', async () => {

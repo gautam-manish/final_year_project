@@ -17,7 +17,7 @@ export const customerSchema = z.object({
 export const vehicleSchema = z.object({
   customer: recordId('Choose the customer.'),
   type: vehicleType,
-  // Stored in one spelling, so "ba 2  pa 4561" and "BA 2 PA 4561" are the same vehicle.
+  // Stored in capitals with single spaces, as it stands on the plate.
   registrationNo: requiredText('Enter the registration number.').transform((text) =>
     text.toUpperCase().replace(/\s+/g, ' '),
   ),
