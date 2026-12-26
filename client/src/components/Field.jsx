@@ -2,12 +2,15 @@ import { useId } from 'react';
 
 const BOX = 'rounded border bg-paper px-2.5 text-ink disabled:bg-ground disabled:text-muted';
 
+// Dates and times have a fixed length, so their boxes do too.
+const WIDTHS = { time: 'w-36', 'datetime-local': 'w-60' };
+
 // One labelled input with its hint and its error. `as` can also be "select" or "textarea".
 // `before` and `unit` are words beside a short number, like "Rs" and "minutes".
 export function Field({ label, hint, error, before, unit, as: Input = 'input', children, className = '', ...rest }) {
   const id = useId();
   const height = Input === 'textarea' ? 'min-h-24 py-2' : 'h-10';
-  const width = before || unit ? 'w-28' : rest.type === 'time' ? 'w-36' : 'w-full';
+  const width = before || unit ? 'w-28' : (WIDTHS[rest.type] ?? 'w-full');
   return (
     <div className={className}>
       <label htmlFor={id} className="mb-1 block font-medium">{label}</label>

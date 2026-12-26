@@ -79,11 +79,11 @@ function Part({ part, reload }) {
       </PageHeader>
       <Facts
         facts={[
-          ['In stock', part.onHand],
-          ['Reserved for jobs', part.reserved],
-          ['Free to use', part.available],
+          ['In stock', String(part.onHand)],
+          ['Reserved for jobs', String(part.reserved)],
+          ['Free to use', String(part.available)],
           ['Level', <StockLevel part={part} />],
-          ['Warn at', part.reorderLevel],
+          ['Warn at', String(part.reorderLevel)],
           ['Counted in', part.unit],
           ['Price for one', formatMoney(part.price)],
         ]}

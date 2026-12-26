@@ -20,6 +20,8 @@ const STATUSES = {
   CANCELLED: { word: 'Cancelled', color: 'text-muted', shape: <path d="M2 2l8 8M10 2l-8 8" className="fill-none stroke-current" /> },
 };
 
+export const STATUS_NAMES = Object.keys(STATUSES);
+
 export function statusWord(status) {
   return STATUSES[status].word;
 }

@@ -46,6 +46,11 @@
     cursor: pointer;
   }
 
+  /* The browser's own blue cross does not fit the page. Escape empties the box as well. */
+  ::-webkit-search-cancel-button {
+    display: none;
+  }
+
   dialog::backdrop {
     background: rgb(26 33 30 / 0.45);
   }

@@ -14,10 +14,18 @@ export function formatDate(date) {
   return dateFormat.format(new Date(date));
 }
 
+// "Sun 27 Dec"
+export function formatDay(date) {
+  return dayFormat.format(new Date(date)).replace(',', '');
+}
+
+export function isSameDay(one, other) {
+  return formatDate(one) === formatDate(other);
+}
+
 // "14:30" today, "Sun 27 Dec, 14:30" on any other day.
 export function formatWhen(date) {
-  const day = dayFormat.format(new Date(date));
-  return day === dayFormat.format(new Date()) ? formatTime(date) : `${day.replace(',', '')}, ${formatTime(date)}`;
+  return isSameDay(date, new Date()) ? formatTime(date) : `${formatDay(date)}, ${formatTime(date)}`;
 }
 
 // 95 becomes "1 h 35 min".
@@ -30,7 +38,8 @@ export function formatMinutes(minutes) {
 }
 
 export function formatMoney(paisa) {
-  return `Rs ${moneyFormat.format(paisa / 100)}`;
+  // A no-break space keeps "Rs" and the amount on one line.
+  return `Rs\u00a0${moneyFormat.format(paisa / 100)}`;
 }
 
 export const VEHICLE_TYPES = { BIKE: 'Bike', CAR: 'Car' };

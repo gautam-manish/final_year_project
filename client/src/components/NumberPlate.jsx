@@ -7,7 +7,7 @@ const SIZES = {
 export function NumberPlate({ number, size = 'normal' }) {
   return (
     <span
-      className={`inline-block rounded border-ink bg-paper font-condensed font-semibold tracking-wide [word-spacing:0.15em]
+      className={`inline-block rounded border-ink bg-paper font-condensed font-semibold tracking-wide [word-spacing:0.08em]
         whitespace-nowrap text-ink ${SIZES[size]}`}
     >
       {number}
