@@ -131,7 +131,7 @@ docker compose up -d
 npm run dev
 ```
 
-To throw the data away and load the demo again:
+To throw the data away and load the demo again (you then sign in again):
 
 ```bash
 npm run seed -- --reset
@@ -238,12 +238,12 @@ Do steps 3 and 4 within a few minutes of each other: the question to the mechani
 | 5 | Manager | Open **Queue** | Ramesh is "Working, one paused", with the puncture's plate under his name and an amber band under the quick job |
 | 6 | Ramesh | **Done**. In **What did you use?** change the patches to 2, then **Finish job** | The puncture is finished. The clutch repair waits for him |
 | 7 | Ramesh | **Resume** | He is back on the clutch repair. A paused job is never forgotten and nothing else comes first |
-| 8 | Manager | **New job**: search `7752`, click the plate, choose **Needs diagnosis**, write "Does not start in the morning". Tick **The customer must have it back by a certain time**, choose the time now in Nepal **plus 30 minutes**, press **Register job**. Open **Queue** | The diagnosis is first in the waiting list, with "needed by …" |
+| 8 | Manager | **New job**: search `7752`, click the plate, choose **Needs diagnosis**, write "Does not start in the morning". Tick **The customer must have it back by a certain time**, and in **Must be ready by** choose the time now in Nepal **plus 30 minutes**, press **Register job**. Open **Queue** | The diagnosis is first in the waiting list, with "needed by …" |
 | 9 | Ramesh | Pretend the clutch repair is finished: **Done**, then **Finish job** | His next job is the **Diagnosis**: the deadline puts it before jobs that waited longer |
 | 10 | Ramesh | **Start**, then **Write what you found**: "Spark plug cable is damaged", Repair time `20`, Labour price `200`. Press **Finish diagnosis** | The diagnosis is finished and he gets another job. A repair now waits for the customer |
-| 11 | Manager | **All jobs**, open the job whose number ends in **-R**, press **Customer approves** | From **Waiting for approval** to **Ready to start** |
+| 11 | Manager | **All jobs**, open the job of BA 61 PA 7752 whose number ends in **-R**, press **Customer approves** | From **Waiting for approval** to **Ready to start** |
 | 12 | Manager | **Parts**, click **Clutch plate**, **Add stock**, type `1`, **Add to stock** | **Movements** shows +1 came in and −1 reserved for the waiting job. On **Queue**, **On hold** is gone |
-| 13 | Ramesh | **Start**, **Done**, **Finish job** until **Repair after diagnosis** appears, then finish it too. The parts list in **What did you use?** is what goes on the bill | The repair has the same deadline, so it comes next or after one job |
+| 13 | Ramesh | **Start**, **Done**, **Finish job** until **Repair after diagnosis** appears, then finish it too. The parts list in **What did you use?** is what goes on the bill | One or two jobs come first. The repair has the same deadline, and jumps ahead of the others only once it must start to meet it |
 | 14 | Manager | **All jobs**, open the **Diagnosis** of BA 61 PA 7752, press **Make bill**, then **Make bill** again (discount 0) | One bill with the lines **Diagnosis** and **Repair labour** |
 | 15 | Manager | **Mark as paid**, confirm. Try **Print** | "Paid on …". Only the bill is printed |
 | 16 | Manager | **Dashboard** | Jobs done today, average wait, unpaid bills, promised and real ready times, parts to buy. Jobs show "early" because you pressed Done after seconds |
