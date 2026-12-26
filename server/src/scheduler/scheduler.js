@@ -117,8 +117,16 @@ export function isSomeoneFreeSoon(quickJob, mechanics, now, settings) {
     (mechanic) =>
       mechanic.onDuty &&
       hasSkills(mechanic, quickJob) &&
-      timeUntilFree(mechanic, now, settings) <= settings.freeSoon,
+      isFreeSoon(mechanic, now, settings),
   );
+}
+
+// A job a little past its estimate should end any minute. One that is past it by more than
+// `freeSoon` has shown that the estimate was wrong, so a quick job does not wait for it.
+function isFreeSoon(mechanic, now, settings) {
+  const isLate = (job) => workedSoFar(job, now) - job.estimate > settings.freeSoon;
+  if (jobsInHand(mechanic).some(isLate)) return false;
+  return timeUntilFree(mechanic, now, settings) <= settings.freeSoon;
 }
 
 // True when this mechanic's current job is allowed to pause for the quick job.
@@ -161,9 +169,14 @@ export function remainingMinutes(job, now, settings) {
 
 // Minutes until the mechanic has finished the current job and any paused job behind it.
 export function timeUntilFree(mechanic, now, settings) {
-  return [mechanic.currentJob, mechanic.pausedJob]
-    .filter((job) => job !== null)
-    .reduce((total, job) => total + remainingMinutes(job, now, settings), 0);
+  return jobsInHand(mechanic).reduce(
+    (total, job) => total + remainingMinutes(job, now, settings),
+    0,
+  );
+}
+
+function jobsInHand(mechanic) {
+  return [mechanic.currentJob, mechanic.pausedJob].filter((job) => job !== null);
 }
 
 // Plays the waiting jobs forward: the mechanic who is free first takes their next job, again

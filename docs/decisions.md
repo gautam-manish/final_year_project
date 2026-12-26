@@ -21,6 +21,8 @@ Where the project differs from [the specification](spec.md), or fills a gap in i
   one, so there is no code for it. A stock correction screen is in [ideas](ideas.md).
 - **Stock is counted in whole units** (pieces, litres, sets).
 - **`GET /api/skills` added**, so the service and diagnosis forms can offer the skills.
+- **A quick job must be shorter than a long one.** The server refuses other settings, because
+  a job could then be quick and long at once.
 - **`PUT` changes only the fields sent**, so a single switch such as "on duty" is one small request.
 - **One set of demo passwords in `server/.env`**: one for the manager, one for both mechanics.
 
@@ -29,6 +31,8 @@ Where the project differs from [the specification](spec.md), or fills a gap in i
 - **A job's part line has `quantity` too.** The spec has `reservedQty` and `usedQty`; a job
   waiting for parts has nothing reserved, so the planned quantity needs its own field.
   `reservedQty` goes back to 0 when the job is done or cancelled.
+- **A part cannot be removed while a job that is not finished needs it.** The spec only says that
+  records in use are switched off. Switching off this one would hide a part that is still needed.
 - **`history` on the job** (status, time, person), because the job page shows it.
 - **Waiting jobs are also retried after Done and Cancel.** The spec names stock-in only, but
   released parts would otherwise lie free while a job waits for them.
@@ -49,6 +53,25 @@ Where the project differs from [the specification](spec.md), or fills a gap in i
 - **The interruption budget is rounded to a whole minute,** because all times are whole minutes.
 - **Mechanics who are free at the same time get work in a fixed order.** The spec asks for this. It
   is easy to explain and to test.
+- **A job far past its estimate no longer counts as "free soon".** In the spec a job past its
+  estimate always has 5 minutes left (`overrunFloor`). So a job that was an hour late blocked every
+  interruption, and a quick job waited behind it although another mechanic could have paused. Now,
+  only for the interruption check, a job is believed until it is more than `freeSoon` (15 minutes)
+  past its estimate. This includes a paused job behind the current one. The forecast is unchanged.
+  The simulator's results of "HRRN with interruptions" before and after (50 weeks, 85% busy, in
+  minutes; the other three algorithms do not change):
+
+  | | Before | After |
+  |---|---|---|
+  | Average wait, all jobs | 59.1 | 59.4 |
+  | Average wait, quick jobs | 17.4 | 17.4 |
+  | Average wait, long jobs | 143.4 | 143.9 |
+  | Turnaround, long jobs | 350.2 | 351.7 |
+  | Longest wait in a run | 419.0 | 419.1 |
+  | Forecast error | 34.0 | 34.4 |
+
+  These averages got slightly worse, not better. We keep the rule because it repairs a single bad
+  case: a quick job no longer waits for hours for a mechanic who only seems to be nearly free.
 
 ## Live scheduler
 

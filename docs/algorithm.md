@@ -30,7 +30,7 @@ or statistics library in the project.
 | Highest Response Ratio Next | Per Brinch Hansen, "An Analysis of Response Ratio Scheduling", IFIP Congress 71, 1971, pages 479-484 | Chooses the next job | `scheduler.js`: `scoreOf`, `rankJobs`, `pickNextJob` |
 | List scheduling | R. L. Graham, "Bounds for Certain Multiprocessing Anomalies", Bell System Technical Journal 45, 1966 | Several mechanics share one list; whoever is free takes the next job | `scheduler.js`: `assignFreeMechanics`, `forecast` |
 | Exponential smoothing | Robert G. Brown, *Statistical Forecasting for Inventory Control*, 1959 | Learns better estimates from real times | `scheduler.js`: `learnEstimate` |
-| First Come First Served | A very old rule; we found no single author. Brinch Hansen compares it with HRRN in *Operating System Principles*, 1973 | Only in the simulator, for comparison | `algorithms.js`: `pickFirstArrival` |
+| First Come First Served | A very old rule; we found no single author. Brinch Hansen's course outline of 1971 lists it together with HRRN | Only in the simulator, for comparison | `algorithms.js`: `pickFirstArrival` |
 | Shortest Job First | Usually credited to W. E. Smith, "Various Optimizers for Single-Stage Production", Naval Research Logistics Quarterly 3, 1956 | Only in the simulator, for comparison | `algorithms.js`: `pickShortest` |
 | Park-Miller random numbers | S. K. Park and K. W. Miller, "Random Number Generators: Good Ones Are Hard to Find", Communications of the ACM 31, 1988. We use the multiplier 48271, which they recommended later | Gives every algorithm the same jobs | `random.js`: `createRandom` |
 | Random arrivals (exponential gaps, inverse transform method) | A textbook method: M. Harchol-Balter, *Introduction to Probability for Computing*, 2024, chapter 13 | Decides when simulated customers arrive | `workload.js`: `randomGap` |
@@ -90,7 +90,7 @@ simulator can use the same code.
 | `pickNextJob` | The first job of that list. |
 | `assignFreeMechanics` | Goes through the mechanics in a fixed order and gives each free one their next job. A mechanic with a paused job is not free. |
 | `findInterruption` | Finds a quick job worth pausing a long job for, and the mechanic to ask. |
-| `isSomeoneFreeSoon` | Is a suitable mechanic free within 15 minutes? Then nobody has to pause. |
+| `isSomeoneFreeSoon` | Is a suitable mechanic free within 15 minutes? Then nobody has to pause. A job more than 15 minutes past its estimate is no longer believed. |
 | `canPauseFor` | May this mechanic's current job pause for this quick job? |
 | `budgetLeft` | The pause minutes a long job still has. |
 | `workedSoFar` | The work done on a job, without its pauses. |
@@ -105,7 +105,8 @@ simulator can use the same code.
 The scheduler looks at the waiting quick jobs (20 minutes or less), highest score first. It asks
 a mechanic to pause only when all of this is true:
 
-1. No suitable mechanic is free within 15 minutes.
+1. No suitable mechanic is free within 15 minutes. A job past its estimate counts as nearly
+   finished, but only until it is more than 15 minutes late. After that nobody waits for it.
 2. The mechanic is on duty and has the skills.
 3. Their current job is running and its estimate is at least 60 minutes.
 4. They have no other paused job.
@@ -186,8 +187,8 @@ The results of 50 seeds with the mechanics planned to be 85% busy, in minutes:
 |---|---|---|---|---|
 | Average wait, all jobs | 109 | 56 | 67 | 59 |
 | Average wait, quick jobs | 111 | 27 | 39 | 17 |
-| Average wait, long jobs | 106 | 134 | 136 | 143 |
-| Turnaround, long jobs | 299 | 327 | 328 | 350 |
+| Average wait, long jobs | 106 | 134 | 136 | 144 |
+| Turnaround, long jobs | 299 | 327 | 328 | 352 |
 | Longest wait in a run | 363 | 665 | 395 | 419 |
 | Forecast error | 17 | 32 | 25 | 34 |
 

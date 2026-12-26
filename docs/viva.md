@@ -38,7 +38,8 @@ Open: `scheduler.js`, `findInterruption` and `canPauseFor`.
 The quick job is 20 minutes or less, nobody suitable is free within 15, the running job is 60
 minutes or more, the mechanic has worked 30 minutes on it, has nothing else paused, and the pause
 budget (20% of the estimate) covers the quick job and 5 minutes of changeover. The mechanic must
-also say yes.
+also say yes. A mechanic whose job is more than 15 minutes past its estimate does not count as
+free soon.
 Open: [diagrams](diagrams.md#may-a-long-job-pause-for-a-quick-one).
 
 **8. Why does the mechanic have a choice?**
@@ -82,8 +83,8 @@ Open: `server/src/simulator/workload.js`, `simulate.js`.
 |---|---|---|---|---|
 | Average wait, all jobs | 109 | 56 | 67 | 59 |
 | Average wait, quick jobs | 111 | 27 | 39 | 17 |
-| Average wait, long jobs | 106 | 134 | 136 | 143 |
-| Arrival to finish, long jobs | 299 | 327 | 328 | 350 |
+| Average wait, long jobs | 106 | 134 | 136 | 144 |
+| Arrival to finish, long jobs | 299 | 327 | 328 | 352 |
 | Longest wait in a run | 363 | 665 | 395 | 419 |
 | Forecast error | 17 | 32 | 25 | 34 |
 
@@ -91,7 +92,7 @@ Our method gives quick jobs by far the shortest wait.
 Open: [the algorithm](algorithm.md#the-simulator).
 
 **16. Where is your method worse?**
-Long jobs wait longer (143) and finish later (350) than with plain HRRN or FCFS. The longest wait
+Long jobs wait longer (144) and finish later (352) than with plain HRRN or FCFS. The longest wait
 is higher than with FCFS and HRRN. The forecast is the least exact (34), because a pause is not
 known in advance. SJF still has a lower average wait over all jobs (56 against 59).
 
