@@ -20,6 +20,26 @@ score = (waited + estimate) / estimate
   2 after 15 minutes, a 180-minute job after 180 minutes.
 - Every score keeps growing, so every job is chosen in the end.
 
+## Which algorithms we use
+
+Every algorithm here is a published one. We wrote each of them by hand; there is no scheduling
+or statistics library in the project.
+
+| Algorithm | Who published it | What it does here | Where we wrote it |
+|---|---|---|---|
+| Highest Response Ratio Next | Per Brinch Hansen, "An Analysis of Response Ratio Scheduling", IFIP Congress 71, 1971, pages 479-484 | Chooses the next job | `scheduler.js`: `scoreOf`, `rankJobs`, `pickNextJob` |
+| List scheduling | R. L. Graham, "Bounds for Certain Multiprocessing Anomalies", Bell System Technical Journal 45, 1966 | Several mechanics share one list; whoever is free takes the next job | `scheduler.js`: `assignFreeMechanics`, `forecast` |
+| Exponential smoothing | Robert G. Brown, *Statistical Forecasting for Inventory Control*, 1959 | Learns better estimates from real times | `scheduler.js`: `learnEstimate` |
+| First Come First Served | A very old rule; we found no single author. Brinch Hansen compares it with HRRN in *Operating System Principles*, 1973 | Only in the simulator, for comparison | `algorithms.js`: `pickFirstArrival` |
+| Shortest Job First | Usually credited to W. E. Smith, "Various Optimizers for Single-Stage Production", Naval Research Logistics Quarterly 3, 1956 | Only in the simulator, for comparison | `algorithms.js`: `pickShortest` |
+| Park-Miller random numbers | S. K. Park and K. W. Miller, "Random Number Generators: Good Ones Are Hard to Find", Communications of the ACM 31, 1988. We use the multiplier 48271, which they recommended later | Gives every algorithm the same jobs | `random.js`: `createRandom` |
+| Random arrivals (exponential gaps, inverse transform method) | A textbook method: M. Harchol-Balter, *Introduction to Probability for Computing*, 2024, chapter 13 | Decides when simulated customers arrive | `workload.js`: `randomGap` |
+
+**Our own rule, not a published algorithm: the controlled interruption.** HRRN never stops a
+running job. Letting a long job pause for a quick one, with a budget, a minimum work time and
+the "free soon" check, is a rule we added on top (`findInterruption`, `canPauseFor`). The
+customer's deadline going first is also our addition.
+
 ## Why it fits a garage
 
 | Rule | What goes wrong in a garage |
