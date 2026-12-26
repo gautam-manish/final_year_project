@@ -8,34 +8,31 @@ GitHub draws these from the text below (Mermaid). They follow the code.
 flowchart LR
     manager([Manager])
     mechanic([Mechanic])
-    subgraph GarageFlow
-        direction TB
-        records("Keep customers, vehicles, services, parts and mechanics")
-        register("Register a job and tell the ready time")
-        approve("Record approval or refusal of a repair, cancel a job")
-        stock("Add delivered stock")
-        queue("See the queue and why this order")
-        bill("Make a bill and mark it paid")
-        results("See the dashboard and compare algorithms")
-        settings("Change the settings")
-        own("See own current, paused and next job")
-        work("Start and finish a job, say which parts were used")
-        diagnose("Write the result of a diagnosis")
-        answer("Answer the question to pause, resume")
-    end
-    manager --- records
-    manager --- register
-    manager --- approve
-    manager --- stock
-    manager --- queue
-    manager --- bill
-    manager --- results
-    manager --- settings
-    mechanic --- own
-    mechanic --- work
-    mechanic --- diagnose
-    mechanic --- answer
+    manager --- records("Keep records")
+    manager --- register("Register a job")
+    manager --- approve("Approve or cancel")
+    manager --- stock("Add stock")
+    manager --- queue("See the queue")
+    manager --- bill("Bill and payment")
+    manager --- results("See results")
+    manager --- settings("Change settings")
+    mechanic --- own("See own work")
+    mechanic --- work("Start and finish a job")
+    mechanic --- diagnose("Write a diagnosis")
+    mechanic --- answer("Pause and resume")
 ```
+
+| Use case | What it covers |
+|---|---|
+| Keep records | Customers, vehicles, services, parts and mechanics |
+| Register a job | With the ready time before saving |
+| Approve or cancel | The customer's answer to a repair; cancelling a job |
+| Add stock | A delivery of parts |
+| See the queue | Each mechanic's day, and why this order |
+| Bill and payment | Make the bill of a visit, mark it paid |
+| See results | The dashboard and the comparison of algorithms |
+| Start and finish a job | And say which parts were used |
+| Pause and resume | Answer the question to pause, go back to the long job |
 
 Customers have no sign-in. The server checks the role on every request.
 
