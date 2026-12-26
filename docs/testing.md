@@ -11,7 +11,8 @@ worker and an examiner would.
 - The database container was already running, so `docker compose up` and `stop` were not run.
 - By hand in a browser with two roles side by side, and with scripts that click through the real
   pages in a headless Chrome.
-- On 26 December 2026 (project dates), up to commit `4870ebf`.
+- On 26 December 2026 (project dates), up to commit `4870ebf`; the later fixes
+  were tried on their own commits.
 
 ## Test cases
 
@@ -31,9 +32,9 @@ worker and an examiner would.
 | 12 | Bills | Diagnosis with repair, declined repair, discount limits, cancelled job | Pass |
 | 13 | Walkthrough | All 18 steps as written | Pass |
 | 14 | Simulator | 50 weeks at 85%, the table against the CSV file | Pass |
-| 15 | Every page and button | Add, edit, remove, search and filter, each form also sent empty | Failed, see failure 9 |
-| 16 | Very long input | Names, plates and words of 100 letters | Failed, see failures 6 and 7 |
-| 17 | Screen widths | Every page at 360, 390, 768 and 1280 pixels | Failed with long input only (6 and 7) |
+| 15 | Every page and button | Add, edit, remove, search and filter, each form also sent empty | Failed at first, see failure 9 |
+| 16 | Very long input | Names, plates and words of 100 letters | Failed at first, see failures 6 and 7 |
+| 17 | Screen widths | Every page at 360, 390, 768 and 1280 pixels | Failed at first with long input only (6 and 7) |
 | 18 | Server stopped | Pages open while the app is stopped, then started again | Pass: a plain message and "Try again" |
 | 19 | Signed out in another tab | Save a form afterwards | Pass: the sign-in page comes |
 | 20 | Back button and reload | Back after signing out, back and reload with a dialog open | Pass: nothing saved twice |
@@ -48,8 +49,8 @@ on the pages.
 
 ## Failures that were found
 
-Each fixed one was tried again with the same steps. Where there is a picture of both, the left
-half is before the fix and the right half after it.
+Each fixed one was tried again with the same steps. Where a picture has two parts, the first one
+(left, or top) is before the fix and the second one after it.
 
 | # | What happened | State |
 |---|---|---|
@@ -57,10 +58,10 @@ half is before the fix and the right half after it.
 | 2 | Two bill requests at once: the second answered "already used" instead of "already billed" | Fixed |
 | 3 | Minutes had no upper limit, so a typing mistake gave ready times years away | Fixed |
 | 4 | With the database off, `npm run seed` and the server printed a long error | Fixed |
-| 5 | "Save settings" with a wrong value higher up showed nothing, so it looked saved | Open |
-| 6 | A provincial number plate was cut off on the mechanic's phone | Open |
-| 7 | A long word without spaces pushed the page wider than the window | Open |
-| 8 | The queue board did not show which vehicle a mechanic is on when the job is short | Open |
+| 5 | "Save settings" with a wrong value higher up showed nothing, so it looked saved | Fixed |
+| 6 | A provincial number plate was cut off on the mechanic's phone | Fixed |
+| 7 | A long word without spaces pushed the page wider than the window | Fixed |
+| 8 | The queue board did not show which vehicle a mechanic is on when the job is short | Fixed |
 | 9 | "engine oil" could be added beside "Engine oil", and the stock was split | Open |
 
 ![Failure 1, before and after](images/testing/plate-twice.png)
