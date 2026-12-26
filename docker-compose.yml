@@ -1,0 +1,24 @@
+# MongoDB for GarageFlow. Transactions need a replica set, so this starts one with a
+# single member. The health check creates the replica set the first time it runs.
+name: garageflow
+
+services:
+  mongo:
+    image: mongo:7
+    command: mongod --port 27018 --replSet rs0 --bind_ip_all --wiredTigerCacheSizeGB 0.25
+    ports:
+      - "127.0.0.1:27018:27018"
+    volumes:
+      - mongo-data:/data/db
+    mem_limit: 512m
+    healthcheck:
+      test: >
+        mongosh --port 27018 --quiet --eval
+        "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27018' }] }).ok }"
+      interval: 10s
+      timeout: 10s
+      start_period: 20s
+      retries: 5
+
+volumes:
+  mongo-data:
