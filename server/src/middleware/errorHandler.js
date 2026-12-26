@@ -1,0 +1,25 @@
+import { AppError } from '../errors.js';
+
+// Turns any error into { error: { code, message, fields } } with a fitting HTTP status.
+export function errorHandler(error, req, res, next) {
+  const known = toAppError(error);
+  if (known.status === 500) console.error(error);
+  const { code, message, fields } = known;
+  res.status(known.status).json({ error: { code, message, fields } });
+}
+
+function toAppError(error) {
+  if (error instanceof AppError) return error;
+  // A malformed id in the address, such as /api/customers/abc.
+  if (error.name === 'CastError') return new AppError(404, 'NOT_FOUND', 'Record was not found.');
+  if (error.type === 'entity.parse.failed') {
+    return new AppError(400, 'BAD_REQUEST', 'The request could not be read.');
+  }
+  // MongoDB refused a second record with the same unique value.
+  if (error.code === 11000) {
+    const field = Object.keys(error.keyValue ?? {})[0];
+    const message = 'This is already used by another record.';
+    return new AppError(409, 'DUPLICATE', message, { [field]: message });
+  }
+  return new AppError(500, 'SERVER_ERROR', 'Something went wrong. Please try again.');
+}
