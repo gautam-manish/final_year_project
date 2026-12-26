@@ -1,5 +1,6 @@
 import { formatMinutes } from '../format.js';
 import { vehicleName, workOf } from '../jobs.js';
+import { JobWords } from './JobWords.jsx';
 import { NumberPlate } from './NumberPlate.jsx';
 
 // One job as the mechanic sees it. The big buttons are given as children.
@@ -14,7 +15,7 @@ export function WorkCard({ title, job, children }) {
           {vehicleName(job.vehicle)},{' '}
           <span className="font-condensed font-semibold">{job.jobNumber}</span>
         </p>
-        {job.reportedProblem && <p className="mt-3">“{job.reportedProblem}”</p>}
+        <JobWords job={job} />
         {job.parts.length > 0 && (
           <ul className="mt-4 border-t border-line">
             {job.parts.map(({ part, quantity }) => (

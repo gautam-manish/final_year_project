@@ -4,6 +4,7 @@ import { api } from '../api/client.js';
 import { Button } from '../components/Button.jsx';
 import { Dialog } from '../components/Dialog.jsx';
 import { InterruptionPrompt } from '../components/InterruptionPrompt.jsx';
+import { JobWords } from '../components/JobWords.jsx';
 import { Loaded } from '../components/Loaded.jsx';
 import { WorkCard } from '../components/WorkCard.jsx';
 import { NumberPlate } from '../components/NumberPlate.jsx';
@@ -106,6 +107,7 @@ function MyWork({ work: { current, paused, next, prompt }, reload }) {
           <p className="flex flex-wrap items-center gap-3">
             <NumberPlate number={next.vehicle.registrationNo} /> {workOf(next)}
           </p>
+          <JobWords job={next} />
         </section>
       )}
       {current && current._id === finishingId && (
