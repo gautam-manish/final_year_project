@@ -1,6 +1,6 @@
 // The manager's side of a job: register, approve, decline, cancel.
 import { inTransaction } from '../db.js';
-import { notFound } from '../errors.js';
+import { findOrFail } from '../errors.js';
 import { nextNumber } from '../models/Counter.js';
 import { Job } from '../models/Job.js';
 import { announceChange } from './changes.js';
@@ -9,10 +9,8 @@ import { moveJob, requireStatus } from './jobStatus.js';
 import { releaseParts } from './reservation.js';
 import { reserveOrWait, retryWaitingJobs } from './waitingJobs.js';
 
-export async function loadJob(jobId, session) {
-  const job = await Job.findById(jobId).session(session);
-  if (!job) throw notFound('Job');
-  return job;
+export function loadJob(jobId, session) {
+  return findOrFail(Job, jobId, 'Job', session);
 }
 
 export async function createJob(input, userId, now) {

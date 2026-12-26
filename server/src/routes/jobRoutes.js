@@ -1,16 +1,14 @@
 import { Router } from 'express';
-import { AppError, findOrFail } from '../errors.js';
 import { requireRole } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
-import { Job } from '../models/Job.js';
 import { ROLES } from '../models/User.js';
 import { viewMyWork } from '../scheduler/myWork.js';
 import { resumeJob } from '../scheduler/pauseAndResume.js';
 import { diagnosisSchema, doneSchema, jobSchema } from '../schemas/jobs.js';
 import { previewJob } from '../services/jobQuote.js';
-import { approveJob, cancelJob, createJob, declineJob } from '../services/jobs.js';
+import { approveJob, cancelJob, createJob, declineJob, loadJob } from '../services/jobs.js';
 import { jobDetails, listJobs } from '../services/jobView.js';
-import { completeJob, startJob, submitDiagnosis } from '../services/jobWork.js';
+import { completeJob, loadOwnJob, startJob, submitDiagnosis } from '../services/jobWork.js';
 
 export const jobRoutes = Router();
 const managerOnly = requireRole(ROLES.MANAGER);
@@ -30,13 +28,14 @@ jobRoutes.get('/', managerOnly, async (req, res) => {
 });
 
 jobRoutes.get('/:id', async (req, res) => {
-  const job = await findOrFail(Job, req.params.id, 'Job');
-  if (req.user.role === ROLES.MECHANIC && !job.mechanic?.equals(req.user._id)) {
-    throw new AppError(403, 'NOT_YOUR_JOB', 'This job is not given to you.');
-  }
+  const job =
+    req.user.role === ROLES.MANAGER
+      ? await loadJob(req.params.id)
+      : await loadOwnJob(req.params.id, req.user._id);
   res.json(await jobDetails(job._id, req.user));
 });
 
+// The three differ only in the service function they call.
 const managerActions = { approve: approveJob, decline: declineJob, cancel: cancelJob };
 
 for (const [name, action] of Object.entries(managerActions)) {

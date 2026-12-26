@@ -2,8 +2,8 @@ import mongoose from 'mongoose';
 
 const { ObjectId } = mongoose.Schema.Types;
 
-export const JOB_TYPES = ['SERVICE', 'DIAGNOSIS', 'REPAIR'];
-export const JOB_STATUSES = [
+const JOB_TYPES = ['SERVICE', 'DIAGNOSIS', 'REPAIR'];
+const JOB_STATUSES = [
   'WAITING_APPROVAL',
   'WAITING_PARTS',
   'READY',

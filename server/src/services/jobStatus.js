@@ -13,22 +13,32 @@ const NEXT_STATUSES = {
   CANCELLED: [],
 };
 
-const inWords = (status) => status.toLowerCase().replaceAll('_', ' ');
+// How a status reads in the sentence "Job GF-0012 is ...".
+const STATUS_WORDS = {
+  WAITING_APPROVAL: 'waiting for approval',
+  WAITING_PARTS: 'waiting for parts',
+  READY: 'ready to start',
+  ASSIGNED: 'given to a mechanic',
+  IN_PROGRESS: 'in progress',
+  PAUSED: 'paused',
+  DONE: 'done',
+  CANCELLED: 'cancelled',
+};
+
+function wrongStatus({ jobNumber, status }) {
+  const message = `Job ${jobNumber} is ${STATUS_WORDS[status]}, so this cannot be done now.`;
+  return conflict('WRONG_STATUS', message);
+}
 
 // Changes the status and notes it in the job's history. The caller saves the job.
 export function moveJob(job, status, { at, by, note }) {
   const from = job.status ?? 'NEW';
-  if (!NEXT_STATUSES[from].includes(status)) {
-    const message = `A job that is ${inWords(from)} cannot become ${inWords(status)}.`;
-    throw conflict('WRONG_STATUS', message);
-  }
+  if (!NEXT_STATUSES[from].includes(status)) throw wrongStatus(job);
   job.status = status;
   job.history.push({ status, at, by, note });
 }
 
 // For an action that only makes sense in one status, such as Start on an assigned job.
 export function requireStatus(job, status) {
-  if (job.status === status) return;
-  const message = `Job ${job.jobNumber} is ${inWords(job.status)}, so this cannot be done now.`;
-  throw conflict('WRONG_STATUS', message);
+  if (job.status !== status) throw wrongStatus(job);
 }

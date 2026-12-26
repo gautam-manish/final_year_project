@@ -13,7 +13,10 @@ export async function requireSkilledMechanic(skills) {
   const filter = { role: ROLES.MECHANIC, active: true };
   if (skills.length > 0) filter.skills = { $all: skills };
   if (await User.exists(filter)) return;
-  const message = `No mechanic has all the skills this job needs (${skills.join(', ')}).`;
+  const message =
+    skills.length > 0
+      ? `No mechanic has all the skills this job needs (${skills.join(', ')}).`
+      : 'There is no mechanic yet. Add a mechanic first.';
   throw new AppError(400, 'NO_MECHANIC', message);
 }
 

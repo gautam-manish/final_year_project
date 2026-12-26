@@ -26,13 +26,13 @@ export function scoreOf(job, now) {
 }
 
 // The minutes a job may spend paused. Only long jobs can be interrupted at all.
-export function interruptionBudget(job, settings) {
+function interruptionBudget(job, settings) {
   if (job.estimate < settings.longJobMin) return 0;
   return Math.round(job.estimate * settings.interruptionBudgetPct);
 }
 
 // The last minute at which the job can start and still meet the customer's deadline.
-export function latestStart(job, settings) {
+function latestStart(job, settings) {
   if (job.deadline === null) return Infinity;
   return job.deadline - job.estimate - interruptionBudget(job, settings);
 }

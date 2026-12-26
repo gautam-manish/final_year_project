@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DAY_NAMES } from '../scheduler/clock.js';
 import { money, wholeNumber } from './fields.js';
 
 const minutes = wholeNumber(0, 'Enter whole minutes, zero or more.');
@@ -10,8 +11,6 @@ const share = z
 const clockTime = z
   .string('Enter a time like 09:00.')
   .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Enter a time like 09:00.');
-
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 export const settingsSchema = z
   .object({
@@ -31,6 +30,6 @@ export const settingsSchema = z
     openTime: clockTime,
     closeTime: clockTime,
     // With all seven days closed, no job could ever be given a ready time.
-    closedDays: z.array(z.enum(DAYS)).max(6, 'At least one day must be open.'),
+    closedDays: z.array(z.enum(DAY_NAMES)).max(6, 'At least one day must be open.'),
   })
   .partial();

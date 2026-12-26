@@ -5,7 +5,7 @@ import mongoose from 'mongoose';
 import { buildIndexes, connectDatabase } from '../db.js';
 import { User } from '../models/User.js';
 import { DEMO_STEPS, seedBusyDay } from './demo.js';
-import { seedHistory, nepalTime, pastWorkingDays } from './history.js';
+import { dateInNepal, pastWorkingDays, seedHistory } from './history.js';
 import { findUsers, pretendItIs } from './jobSteps.js';
 import { seedRecords } from './records.js';
 import { seedToday } from './today.js';
@@ -25,7 +25,7 @@ if (await User.exists({})) {
 } else {
   const now = new Date();
   // Customers and the first stock date from before the sample week.
-  const opening = pretendItIs(nepalTime(pastWorkingDays(6, now)[0], '08:30'));
+  const opening = pretendItIs(dateInNepal(pastWorkingDays(6, now)[0], '08:30'));
   await seedRecords(opening);
   const users = await findUsers();
   await seedHistory(users, now);

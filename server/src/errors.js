@@ -21,8 +21,9 @@ export function invalidField(field, message) {
   return new AppError(400, 'VALIDATION', message, { [field]: message });
 }
 
-export async function findOrFail(model, id, what) {
-  const document = await model.findById(id);
+// Pass the session when this is one step of a transaction.
+export async function findOrFail(model, id, what, session) {
+  const document = await model.findById(id).session(session);
   if (!document) throw notFound(what);
   return document;
 }
