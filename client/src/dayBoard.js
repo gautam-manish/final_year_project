@@ -1,18 +1,23 @@
 const HOUR = 60 * 60 * 1000;
+const FEWEST_HOURS = 5;
 const MOST_HOURS = 10;
 
 // Which hours the day board shows. A normal working day fits as a whole. If the garage is open
-// longer, the board begins with the oldest block, so that the blocks stay wide enough to read.
+// longer, only the hours around the blocks are shown, so that the blocks stay wide enough to read.
 export function boardHours({ now, dayStart, dayEnd, mechanics }) {
   const opens = new Date(dayStart).getTime();
   const closes = new Date(dayEnd).getTime();
-  const blockStarts = mechanics.flatMap((mechanic) => mechanic.lane.map((block) => new Date(block.start).getTime()));
-  const isLong = closes - opens > MOST_HOURS * HOUR;
+  if (closes - opens <= MOST_HOURS * HOUR) return withHours(opens, closes);
 
-  const earliest = Math.max(opens, Math.min(new Date(now).getTime(), ...blockStarts));
-  const start = isLong ? earliest - ((earliest - opens) % HOUR) : opens;
-  const end = isLong ? Math.min(closes, start + MOST_HOURS * HOUR) : closes;
+  const blocks = mechanics.flatMap((mechanic) => mechanic.lane);
+  const timesOf = (side) => [now, ...blocks.map((block) => block[side])].map((time) => new Date(time).getTime());
+  const earliest = Math.max(opens, Math.min(...timesOf('start')));
+  const start = opens + Math.floor((earliest - opens) / HOUR) * HOUR;
+  const needed = Math.ceil((Math.max(...timesOf('end')) - start) / HOUR);
+  return withHours(start, start + Math.min(MOST_HOURS, Math.max(FEWEST_HOURS, needed)) * HOUR);
+}
 
+function withHours(start, end) {
   const hours = [];
   for (let hour = start; hour <= end; hour += HOUR) hours.push(hour);
   return { start, end, hours };

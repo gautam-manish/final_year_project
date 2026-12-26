@@ -42,7 +42,7 @@ export function DayBoard({ now, dayStart, dayEnd, mechanics }) {
                 {board.hours.map((hour) => (
                   <span key={hour} className="absolute inset-y-0 w-px bg-line" style={{ left: `${positionOn(board, hour)}%` }} />
                 ))}
-                {mechanic.lane.map((block) => <Block key={`${block.job._id} ${block.kind}`} block={block} board={board} />)}
+                {mechanic.lane.map((block) => <Block key={`${block.job._id} ${block.kind}`} block={block} board={board} now={now} />)}
                 <Pause lane={mechanic.lane} board={board} />
                 {isOpen && <span className="absolute inset-y-0 w-0.5 bg-ink" style={{ left: `${positionOn(board, now)}%` }} />}
               </div>
@@ -55,7 +55,7 @@ export function DayBoard({ now, dayStart, dayEnd, mechanics }) {
   );
 }
 
-function Block({ block: { job, kind, start, end }, board }) {
+function Block({ block: { job, kind, start, end }, board, now }) {
   const left = positionOn(board, start);
   const width = positionOn(board, end) - left;
   if (width <= 0) return null; // it lies outside the hours of the board
@@ -71,6 +71,10 @@ function Block({ block: { job, kind, start, end }, board }) {
       className={`absolute top-3.5 flex h-9 items-center justify-center overflow-hidden rounded border font-condensed
         text-sm font-semibold whitespace-nowrap ${BLOCKS[kind].look}`}
     >
+      {kind === 'RUNNING' && (
+        // The work still to do is a little lighter than the work already done.
+        <span className="absolute inset-y-0 right-0 bg-paper/15" style={{ width: `${((positionOn(board, end) - positionOn(board, now)) / width) * 100}%` }} />
+      )}
       {labelFor(plate, width)}
     </Link>
   );

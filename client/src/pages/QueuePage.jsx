@@ -53,11 +53,17 @@ function Queue({ waiting, blocked, ...day }) {
         rows={waiting.map(({ job, ...line }, index) => ({ ...job, ...line, place: index + 1 }))}
         empty="Nobody is waiting. New jobs appear here as soon as they are registered."
       />
+      {waiting.length > 1 && (
+        <p className="mt-2 text-sm text-muted">
+          The score is the one of this minute. The order is the one expected when a mechanic is free: until then, short
+          jobs gain faster.
+        </p>
+      )}
 
       {blocked.length > 0 && (
         <>
           <h2 className="mt-8 mb-3 text-lg font-semibold">On hold</h2>
-          <Table label="On hold" columns={BLOCKED_COLUMNS} rows={blocked} />
+          <Table label="On hold" columns={BLOCKED_COLUMNS} rows={blocked.map(({ job, waitedMinutes }) => ({ ...job, waitedMinutes }))} />
         </>
       )}
     </>

@@ -9,7 +9,7 @@ export function PartLines({ lines, parts, errors, onChange }) {
   }
 
   return (
-    <fieldset>
+    <fieldset className="min-w-0">
       <legend className="mb-1.5 font-medium">Parts</legend>
       {lines.length === 0 && <p className="mb-2 text-muted">No parts needed.</p>}
       {lines.map((line, index) => {

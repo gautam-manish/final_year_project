@@ -37,8 +37,7 @@ function DecisionList({ decisions }) {
   );
 }
 
-function Decision({ decision: { at, kind, mechanic, chosenJob, reason, candidates } }) {
-  const highest = Math.max(...candidates.map((candidate) => candidate.score));
+function Decision({ decision: { at, mechanic, chosenJob, reason, candidates } }) {
   return (
     <li className="grid gap-x-8 gap-y-3 border-t border-line px-4 py-5 lg:grid-cols-[19rem_1fr]">
       <div>
@@ -46,35 +45,43 @@ function Decision({ decision: { at, kind, mechanic, chosenJob, reason, candidate
         <p className="mt-1.5 flex flex-wrap items-center gap-2">
           <NumberPlate number={chosenJob.vehicle.registrationNo} /> {workOf(chosenJob)}
         </p>
-        <p className="mt-1.5">{kind === 'INTERRUPT' && 'Asked to pause for this job. '}{reason}</p>
+        <p className="mt-1.5">{reason}</p>
       </div>
-      <table className="w-full self-start text-sm">
-        <thead>
-          <tr className="text-left text-muted">
-            <th scope="col" className="pb-1 font-medium">Job</th>
-            <th scope="col" className="pb-1 text-right font-medium">Waited</th>
-            <th scope="col" className="pb-1 text-right font-medium">Needs</th>
-            <th scope="col" className="pb-1 text-right font-medium">Score</th>
-            <th scope="col" className="w-2/5 max-sm:hidden"><span className="sr-only">Score as a bar</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          {candidates.map(({ job, waited, estimate, score }) => {
-            const chosen = job._id === chosenJob._id;
-            return (
-              <tr key={job._id} className={chosen ? 'font-medium text-brand' : ''}>
-                <td className="py-0.5"><JobLink job={job} />{chosen && ' chosen'}</td>
-                <td className="py-0.5 text-right">{formatMinutes(waited)}</td>
-                <td className="py-0.5 text-right">{formatMinutes(estimate)}</td>
-                <td className="py-0.5 text-right">{score.toFixed(2)}</td>
-                <td className="py-0.5 pl-4 max-sm:hidden">
-                  <span className={`block h-2.5 ${chosen ? 'bg-brand' : 'bg-line'}`} style={{ width: `${(score / highest) * 100}%` }} />
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      {candidates.length > 1 && <Candidates candidates={candidates} chosenJob={chosenJob} />}
     </li>
+  );
+}
+
+// The jobs that were compared, best first.
+function Candidates({ candidates, chosenJob }) {
+  const highest = Math.max(...candidates.map((candidate) => candidate.score));
+  return (
+    <table className="w-full self-start text-sm">
+      <thead>
+        <tr className="text-left text-muted">
+          <th scope="col" className="pb-1 font-medium">Job</th>
+          <th scope="col" className="pb-1 text-right font-medium">Waited</th>
+          <th scope="col" className="pb-1 text-right font-medium">Needs</th>
+          <th scope="col" className="pb-1 text-right font-medium">Score</th>
+          <th scope="col" className="w-2/5 max-sm:hidden"><span className="sr-only">Score as a bar</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {candidates.map(({ job, waited, estimate, score }) => {
+          const chosen = job._id === chosenJob._id;
+          return (
+            <tr key={job._id} className={chosen ? 'font-medium text-brand' : ''}>
+              <td className="py-0.5"><JobLink job={job} />{chosen && ' chosen'}</td>
+              <td className="py-0.5 text-right">{formatMinutes(waited)}</td>
+              <td className="py-0.5 text-right">{formatMinutes(estimate)}</td>
+              <td className="py-0.5 text-right">{score.toFixed(2)}</td>
+              <td className="py-0.5 pl-4 max-sm:hidden">
+                <span className={`block h-2.5 ${chosen ? 'bg-brand' : 'bg-line'}`} style={{ width: `${(score / highest) * 100}%` }} />
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }

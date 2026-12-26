@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-const BOX = 'rounded border bg-paper px-2.5 text-ink disabled:bg-ground disabled:text-muted';
+const BOX = 'rounded border bg-paper px-2.5 text-ink disabled:bg-ground disabled:text-muted max-md:text-base';
 
 // Dates and times have a fixed length, so their boxes do too.
 const WIDTHS = { time: 'w-36', 'datetime-local': 'w-60' };

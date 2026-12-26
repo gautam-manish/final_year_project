@@ -30,7 +30,7 @@ export function JobFacts({ job }) {
         ['Told to the customer', job.quotedReadyFrom && readyRange(job.quotedReadyFrom, job.quotedReadyTo)],
         ['Finished', job.finishedAt && formatWhen(job.finishedAt)],
         ['Estimate', formatMinutes(job.estimateMinutes)],
-        ['Worked', job.startedAt && formatMinutes(job.workedMinutes)],
+        ['Worked', job.workedMinutes > 0 && formatMinutes(job.workedMinutes)],
         ['Paused', job.pausedMinutes > 0 && formatMinutes(job.pausedMinutes)],
         ['Labour', formatMoney(job.labourPrice)],
       ]}
