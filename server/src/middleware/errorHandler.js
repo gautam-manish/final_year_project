@@ -11,10 +11,10 @@ export function errorHandler(error, req, res, next) {
 function toAppError(error) {
   if (error instanceof AppError) return error;
   // A malformed id in the address, such as /api/customers/abc.
-  if (error.name === 'CastError') return new AppError(404, 'NOT_FOUND', 'Record was not found.');
+  if (error.name === 'CastError') return new AppError(404, 'NOT_FOUND', 'This record was not found.');
   // Express marks its own complaints about a request (unreadable, too large) with 4xx.
   if (error.status >= 400 && error.status < 500) {
-    return new AppError(error.status, 'BAD_REQUEST', 'The request could not be read.');
+    return new AppError(error.status, 'BAD_REQUEST', 'The server could not read this. Reload the page and try again.');
   }
   // MongoDB refused a second record with the same unique value.
   if (error.code === 11000) {
