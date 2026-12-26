@@ -1,0 +1,94 @@
+@import 'tailwindcss';
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow-semi-condensed/latin-500.css';
+@import '@fontsource/barlow-semi-condensed/latin-600.css';
+
+@theme {
+  /* Tailwind's own colours are switched off, so a page can only use these. */
+  --color-*: initial;
+  --color-ink: #1a211e;
+  --color-muted: #5b6660;
+  --color-line: #dde2df;
+  --color-edge: #84908a;
+  --color-paper: #ffffff;
+  --color-ground: #f5f7f6;
+  --color-brand: #1e5945;
+  --color-brand-dark: #164434;
+  --color-brand-soft: #e6efeb;
+  --color-amber: #9a6200;
+  --color-amber-soft: #f8f0e0;
+  --color-danger: #a6291f;
+
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-condensed: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
+
+  --radius-*: initial;
+  --radius: 4px;
+}
+
+@layer base {
+  body {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-size: 15px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* The browser's own blue cross does not fit the page. Escape empties the box as well. */
+  ::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  dialog::backdrop {
+    background: rgb(26 33 30 / 0.45);
+  }
+}
+
+@layer components {
+  /* A name or a word that opens something. */
+  .link {
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-color: var(--color-edge);
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+  /* The name of a record in a list. A whole column of underlines would be noise. */
+  .record-link {
+    color: var(--color-brand);
+    text-align: left;
+    font-weight: 500;
+    text-underline-offset: 3px;
+  }
+  .record-link:hover,
+  .record-link:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+@layer utilities {
+  /* The words "Loading" appear only when an answer is slow, so quick pages do not flicker. */
+  .appear-late {
+    animation: appear 0.15s 0.4s both;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

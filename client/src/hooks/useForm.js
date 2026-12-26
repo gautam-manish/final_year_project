@@ -1,0 +1,52 @@
+import { useState } from 'react';
+
+// Holds the values of one form, checks them with a Zod schema and shows the server's errors.
+// `save` receives the checked values. Give a field its props with {...form.bind('name')}.
+export function useForm(schema, firstValues, save) {
+  const [values, setValues] = useState(firstValues);
+  const [errors, setErrors] = useState({});
+  const [message, setMessage] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  function set(name, value) {
+    setValues((old) => ({ ...old, [name]: value }));
+    setErrors((old) => ({ ...old, [name]: undefined }));
+  }
+
+  function bind(name) {
+    return { name, value: values[name], error: errors[name], onChange: (event) => set(name, event.target.value) };
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    setMessage('');
+    const checked = schema.safeParse(values);
+    if (!checked.success) {
+      setErrors(errorsByField(checked.error));
+      return;
+    }
+    setErrors({});
+    setSaving(true);
+    try {
+      await save(checked.data);
+    } catch (error) {
+      const fields = error.fields ?? {};
+      setErrors(fields);
+      // The same words beside the field and under the form would only be noise.
+      if (!Object.values(fields).includes(error.message)) setMessage(error.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return { values, errors, message, saving, set, bind, submit };
+}
+
+// Zod gives a list of problems. A form needs the first one for each field: { 'parts.0.quantity': '...' }.
+function errorsByField(zodError) {
+  const errors = {};
+  for (const issue of zodError.issues) {
+    errors[issue.path.join('.')] ??= issue.message;
+  }
+  return errors;
+}
