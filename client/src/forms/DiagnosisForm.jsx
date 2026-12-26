@@ -21,7 +21,14 @@ const diagnosisSchema = z.discriminatedUnion('repairNeeded', [
   }),
 ]);
 
-const EMPTY = { repairNeeded: true, diagnosisNotes: '', estimateMinutes: '', requiredSkills: ['general'], labourPrice: '', parts: [] };
+const EMPTY = {
+  repairNeeded: true,
+  diagnosisNotes: '',
+  estimateMinutes: '',
+  requiredSkills: ['general'],
+  labourPrice: '',
+  parts: [],
+};
 
 export function DiagnosisForm({ onSave, onCancel }) {
   const form = useForm(diagnosisSchema, EMPTY, onSave);
@@ -34,15 +41,28 @@ export function DiagnosisForm({ onSave, onCancel }) {
         <Field as="textarea" label="What is wrong" {...form.bind('diagnosisNotes')} />
         <ChoiceButtons
           label="Does it need a repair?"
-          choices={[[true, 'Yes'], [false, 'No repair needed']]}
+          choices={[
+            [true, 'Yes'],
+            [false, 'No repair needed'],
+          ]}
           value={form.values.repairNeeded}
           onChange={(repairNeeded) => form.set('repairNeeded', repairNeeded)}
         />
         {form.values.repairNeeded && (
           <>
             <div className="grid grid-cols-2 gap-4">
-              <Field label="Repair time" unit="min" inputMode="numeric" {...form.bind('estimateMinutes')} />
-              <Field label="Labour price" before="Rs" inputMode="decimal" {...form.bind('labourPrice')} />
+              <Field
+                label="Repair time"
+                unit="min"
+                inputMode="numeric"
+                {...form.bind('estimateMinutes')}
+              />
+              <Field
+                label="Labour price"
+                before="Rs"
+                inputMode="decimal"
+                {...form.bind('labourPrice')}
+              />
             </div>
             <SkillsField
               label="Skills needed"

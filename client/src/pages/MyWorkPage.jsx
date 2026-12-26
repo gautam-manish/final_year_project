@@ -36,7 +36,10 @@ function MyWork({ work: { current, paused, next, prompt }, reload }) {
   }
 
   async function finish(details) {
-    await api.post(`/jobs/${current._id}/${current.type === 'DIAGNOSIS' ? 'diagnosis' : 'done'}`, details);
+    await api.post(
+      `/jobs/${current._id}/${current.type === 'DIAGNOSIS' ? 'diagnosis' : 'done'}`,
+      details,
+    );
     toast.success(`${current.jobNumber} finished`);
     setFinishing(false);
     await reload();
@@ -52,17 +55,40 @@ function MyWork({ work: { current, paused, next, prompt }, reload }) {
   return (
     <div className="space-y-10">
       {current && (
-        <WorkCard title={current.status === 'ASSIGNED' ? 'Your next job' : 'You are working on'} job={current}>
-          {current.status === 'ASSIGNED'
-            ? <Button look="main" size="large" busy={busy} onClick={() => send(`/jobs/${current._id}/start`)}>Start</Button>
-            : <Button look="main" size="large" onClick={() => setFinishing(true)}>{current.type === 'DIAGNOSIS' ? 'Write what you found' : 'Done'}</Button>}
+        <WorkCard
+          title={current.status === 'ASSIGNED' ? 'Your next job' : 'You are working on'}
+          job={current}
+        >
+          {current.status === 'ASSIGNED' ? (
+            <Button
+              look="main"
+              size="large"
+              busy={busy}
+              onClick={() => send(`/jobs/${current._id}/start`)}
+            >
+              Start
+            </Button>
+          ) : (
+            <Button look="main" size="large" onClick={() => setFinishing(true)}>
+              {current.type === 'DIAGNOSIS' ? 'Write what you found' : 'Done'}
+            </Button>
+          )}
         </WorkCard>
       )}
       {paused && (
         <WorkCard title="Paused" job={paused}>
-          {current
-            ? <p className="text-muted">You go back to this one after the job above.</p>
-            : <Button look="main" size="large" busy={busy} onClick={() => send(`/jobs/${paused._id}/resume`)}>Resume</Button>}
+          {current ? (
+            <p className="text-muted">You go back to this one after the job above.</p>
+          ) : (
+            <Button
+              look="main"
+              size="large"
+              busy={busy}
+              onClick={() => send(`/jobs/${paused._id}/resume`)}
+            >
+              Resume
+            </Button>
+          )}
         </WorkCard>
       )}
       {!current && !paused && (
@@ -74,14 +100,21 @@ function MyWork({ work: { current, paused, next, prompt }, reload }) {
       {next && (
         <section className="border-t border-line pt-4">
           <h2 className="mb-2 text-muted">Probably next</h2>
-          <p className="flex flex-wrap items-center gap-3"><NumberPlate number={next.vehicle.registrationNo} /> {workOf(next)}</p>
+          <p className="flex flex-wrap items-center gap-3">
+            <NumberPlate number={next.vehicle.registrationNo} /> {workOf(next)}
+          </p>
         </section>
       )}
       {finishing && current && (
-        <Dialog title={current.type === 'DIAGNOSIS' ? 'What did you find?' : 'What did you use?'} onClose={() => setFinishing(false)}>
-          {current.type === 'DIAGNOSIS'
-            ? <DiagnosisForm onSave={finish} onCancel={() => setFinishing(false)} />
-            : <DoneForm job={current} onSave={finish} onCancel={() => setFinishing(false)} />}
+        <Dialog
+          title={current.type === 'DIAGNOSIS' ? 'What did you find?' : 'What did you use?'}
+          onClose={() => setFinishing(false)}
+        >
+          {current.type === 'DIAGNOSIS' ? (
+            <DiagnosisForm onSave={finish} onCancel={() => setFinishing(false)} />
+          ) : (
+            <DoneForm job={current} onSave={finish} onCancel={() => setFinishing(false)} />
+          )}
         </Dialog>
       )}
     </div>

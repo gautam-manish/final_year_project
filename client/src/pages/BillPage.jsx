@@ -31,9 +31,16 @@ function Bill({ bill, reload }) {
   return (
     <>
       <div className="print:hidden">
-        <PageHeader title={`Bill ${bill.billNumber}`} back={{ to: `/jobs/${bill.rootJob._id}`, label: `Job ${bill.rootJob.jobNumber}` }}>
+        <PageHeader
+          title={`Bill ${bill.billNumber}`}
+          back={{ to: `/jobs/${bill.rootJob._id}`, label: `Job ${bill.rootJob.jobNumber}` }}
+        >
           <Button onClick={() => window.print()}>Print</Button>
-          {!isPaid && <Button look="main" onClick={() => setAsking(true)}>Mark as paid</Button>}
+          {!isPaid && (
+            <Button look="main" onClick={() => setAsking(true)}>
+              Mark as paid
+            </Button>
+          )}
         </PageHeader>
       </div>
       <BillPaper bill={bill} isPaid={isPaid} />
@@ -62,7 +69,9 @@ function BillPaper({ bill, isPaid }) {
         <div>
           <p className="font-condensed text-2xl font-semibold text-brand">GarageFlow</p>
           <p className="mt-4 font-medium">{customer.name}</p>
-          <p className="text-muted">{[customer.phone, customer.address].filter(Boolean).join(', ')}</p>
+          <p className="text-muted">
+            {[customer.phone, customer.address].filter(Boolean).join(', ')}
+          </p>
         </div>
         <div className="sm:text-right">
           <p className="text-2xl font-semibold">Bill {billNumber}</p>
@@ -75,10 +84,21 @@ function BillPaper({ bill, isPaid }) {
       <table className="mt-10 w-full">
         <thead>
           <tr className="text-sm text-muted">
-            <th scope="col" className="border-b border-ink py-2 text-left font-medium">Work and parts</th>
-            <th scope="col" className="border-b border-ink py-2 text-right font-medium">Quantity</th>
-            <th scope="col" className="border-b border-ink py-2 text-right font-medium max-sm:hidden">Price</th>
-            <th scope="col" className="border-b border-ink py-2 text-right font-medium">Amount</th>
+            <th scope="col" className="border-b border-ink py-2 text-left font-medium">
+              Work and parts
+            </th>
+            <th scope="col" className="border-b border-ink py-2 text-right font-medium">
+              Quantity
+            </th>
+            <th
+              scope="col"
+              className="border-b border-ink py-2 text-right font-medium max-sm:hidden"
+            >
+              Price
+            </th>
+            <th scope="col" className="border-b border-ink py-2 text-right font-medium">
+              Amount
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -86,7 +106,9 @@ function BillPaper({ bill, isPaid }) {
             <tr key={index}>
               <td className={cell}>{line.label}</td>
               <td className={`${cell} text-right`}>{line.quantity}</td>
-              <td className={`${cell} text-right max-sm:hidden`}>{formatBillAmount(line.unitPrice)}</td>
+              <td className={`${cell} text-right max-sm:hidden`}>
+                {formatBillAmount(line.unitPrice)}
+              </td>
               <td className={`${cell} text-right`}>{formatBillAmount(line.amount)}</td>
             </tr>
           ))}
@@ -94,11 +116,18 @@ function BillPaper({ bill, isPaid }) {
       </table>
 
       <dl className="mt-4 ml-auto grid w-64 grid-cols-2 gap-y-1.5 text-right">
-        {discount > 0 && <><dt className="text-left">Discount</dt><dd>− {formatBillAmount(discount)}</dd></>}
+        {discount > 0 && (
+          <>
+            <dt className="text-left">Discount</dt>
+            <dd>− {formatBillAmount(discount)}</dd>
+          </>
+        )}
         <dt className="text-left text-lg font-semibold">Total</dt>
         <dd className="text-lg font-semibold">{formatBillAmount(total)}</dd>
       </dl>
-      <p className={`mt-8 ${isPaid ? '' : 'text-amber'}`}>{isPaid ? `Paid on ${formatDate(paidAt)}. Thank you.` : 'Not paid yet.'}</p>
+      <p className={`mt-8 ${isPaid ? '' : 'text-amber'}`}>
+        {isPaid ? `Paid on ${formatDate(paidAt)}. Thank you.` : 'Not paid yet.'}
+      </p>
     </article>
   );
 }

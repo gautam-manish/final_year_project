@@ -11,7 +11,11 @@ import { downloadFile, MEASURES, shownValue, toCsv } from '../comparison.js';
 import { wholeNumber } from '../forms/fields.js';
 import { useForm } from '../hooks/useForm.js';
 
-const LOADS = [[0.7, '70% busy'], [0.85, '85% busy'], [0.95, '95% busy']];
+const LOADS = [
+  [0.7, '70% busy'],
+  [0.85, '85% busy'],
+  [0.95, '95% busy'],
+];
 const OURS = 'HRRN_INTERRUPT';
 const SHORT_NAMES = { FCFS: 'FCFS', SJF: 'SJF', HRRN: 'HRRN', HRRN_INTERRUPT: 'HRRN, pauses' };
 // All algorithms keep the mechanics equally busy, so that measure needs no chart.
@@ -28,14 +32,29 @@ export function ComparisonPage() {
     <>
       <PageHeader title="Algorithm comparison" />
       <p className="mb-6 max-w-2xl">
-        Four ways to choose the next job get exactly the same simulated weeks: two mechanics, five working days, jobs
-        that arrive at random. The numbers are averages over all weeks.
+        Four ways to choose the next job get exactly the same simulated weeks: two mechanics, five
+        working days, jobs that arrive at random. The numbers are averages over all weeks.
       </p>
-      <form onSubmit={form.submit} noValidate className="flex flex-wrap items-start gap-x-8 gap-y-5 border-y border-line bg-paper px-4 py-5">
-        <ChoiceButtons label="How busy are the mechanics?" choices={LOADS} value={form.values.load} onChange={(load) => form.set('load', load)} />
+      <form
+        onSubmit={form.submit}
+        noValidate
+        className="flex flex-wrap items-start gap-x-8 gap-y-5 border-y border-line bg-paper px-4 py-5"
+      >
+        <ChoiceButtons
+          label="How busy are the mechanics?"
+          choices={LOADS}
+          value={form.values.load}
+          onChange={(load) => form.set('load', load)}
+        />
         <Field label="Simulated weeks" unit="weeks" inputMode="numeric" {...form.bind('runs')} />
-        <Button type="submit" look="main" className="h-10 self-end" busy={form.saving}>Compare</Button>
-        {form.message && <p role="alert" className="w-full text-danger">{form.message}</p>}
+        <Button type="submit" look="main" className="h-10 self-end" busy={form.saving}>
+          Compare
+        </Button>
+        {form.message && (
+          <p role="alert" className="w-full text-danger">
+            {form.message}
+          </p>
+        )}
       </form>
       {comparison && <Results comparison={comparison} />}
     </>
@@ -46,19 +65,43 @@ function Results({ comparison }) {
   const { load, runs, results } = comparison;
   const percent = Math.round(load * 100);
   const columns = [
-    { title: 'Measure', cell: (measure) => <>{measure.name} <span className="text-muted">({measure.unit})</span></> },
-    ...results.map((result) => ({ title: result.name, right: true, cell: (measure) => <Value measure={measure} result={result} results={results} /> })),
+    {
+      title: 'Measure',
+      cell: (measure) => (
+        <>
+          {measure.name} <span className="text-muted">({measure.unit})</span>
+        </>
+      ),
+    },
+    ...results.map((result) => ({
+      title: result.name,
+      right: true,
+      cell: (measure) => <Value measure={measure} result={result} results={results} />,
+    })),
   ];
 
   return (
     <section aria-label="Results" className="mt-8">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-        <h2 className="text-lg font-semibold">{runs} weeks with mechanics {percent}% busy</h2>
-        <Button onClick={() => downloadFile(`comparison-${percent}-busy-${runs}-weeks.csv`, toCsv(comparison))}>Download as CSV</Button>
+        <h2 className="text-lg font-semibold">
+          {runs} weeks with mechanics {percent}% busy
+        </h2>
+        <Button
+          onClick={() =>
+            downloadFile(`comparison-${percent}-busy-${runs}-weeks.csv`, toCsv(comparison))
+          }
+        >
+          Download as CSV
+        </Button>
       </div>
-      <Table label="Results" columns={columns} rows={MEASURES.map((measure) => ({ ...measure, _id: measure.key }))} />
+      <Table
+        label="Results"
+        columns={columns}
+        rows={MEASURES.map((measure) => ({ ...measure, _id: measure.key }))}
+      />
       <p className="mt-2 text-sm text-muted">
-        The shortest time in each line is bold. FCFS means First Come First Served, SJF Shortest Job First.
+        The shortest time in each line is bold. FCFS means First Come First Served, SJF Shortest Job
+        First.
       </p>
 
       <h2 className="mt-8 mb-4 text-lg font-semibold">The times as bars</h2>
@@ -82,6 +125,8 @@ function Results({ comparison }) {
 
 function Value({ measure, result, results }) {
   const value = shownValue(measure, result);
-  const isBest = measure.unit === 'min' && value === Math.min(...results.map((other) => shownValue(measure, other)));
+  const isBest =
+    measure.unit === 'min' &&
+    value === Math.min(...results.map((other) => shownValue(measure, other)));
   return isBest ? <strong className="font-semibold">{value}</strong> : value;
 }

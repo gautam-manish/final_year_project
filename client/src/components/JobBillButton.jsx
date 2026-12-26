@@ -12,11 +12,17 @@ const FINISHED = ['DONE', 'CANCELLED'];
 export function JobBillButton({ job }) {
   const [asking, setAsking] = useState(false);
   const navigate = useNavigate();
-  const isFinished = FINISHED.includes(job.status) && (!job.repair || FINISHED.includes(job.repair.status));
+  const isFinished =
+    FINISHED.includes(job.status) && (!job.repair || FINISHED.includes(job.repair.status));
   // A cancelled job costs nothing, but the diagnosis before a declined repair does.
   const hasWork = job.status === 'DONE' || job.parentJob;
 
-  if (job.bill) return <Button look="main" to={`/bills/${job.bill._id}`}>Open bill</Button>;
+  if (job.bill)
+    return (
+      <Button look="main" to={`/bills/${job.bill._id}`}>
+        Open bill
+      </Button>
+    );
   if (!isFinished || !hasWork) return null;
 
   async function makeBill({ discount }) {
@@ -26,7 +32,9 @@ export function JobBillButton({ job }) {
 
   return (
     <>
-      <Button look="main" onClick={() => setAsking(true)}>Make bill</Button>
+      <Button look="main" onClick={() => setAsking(true)}>
+        Make bill
+      </Button>
       {asking && (
         <Dialog title="Make bill" onClose={() => setAsking(false)}>
           <BillForm onSave={makeBill} onCancel={() => setAsking(false)} />

@@ -15,7 +15,9 @@ export function DoneForm({ job, onSave, onCancel }) {
   const form = useForm(doneSchema, { parts: firstLines }, sendUsedParts);
 
   function sendUsedParts(values) {
-    return onSave({ parts: values.parts.map(({ part, quantity }) => ({ part, usedQty: quantity })) });
+    return onSave({
+      parts: values.parts.map(({ part, quantity }) => ({ part, usedQty: quantity })),
+    });
   }
 
   return (
@@ -23,7 +25,12 @@ export function DoneForm({ job, onSave, onCancel }) {
       <p className="mb-4 text-muted">Change this list if you used more, less or something else.</p>
       <Loaded from={parts}>
         {({ items }) => (
-          <PartLines lines={form.values.parts} parts={items} errors={form.errors} onChange={(lines) => form.set('parts', lines)} />
+          <PartLines
+            lines={form.values.parts}
+            parts={items}
+            errors={form.errors}
+            onChange={(lines) => form.set('parts', lines)}
+          />
         )}
       </Loaded>
       <FormActions form={form} saveLabel="Finish job" onCancel={onCancel} large />

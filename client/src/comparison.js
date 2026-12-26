@@ -20,7 +20,11 @@ export function toCsv({ load, runs, results }) {
     ['Mechanics busy', `${Math.round(load * 100)}%`],
     ['Simulated weeks', runs],
     ['Measure', 'Unit', ...results.map((result) => result.name)],
-    ...MEASURES.map((measure) => [measure.name, measure.unit, ...results.map((result) => shownValue(measure, result))]),
+    ...MEASURES.map((measure) => [
+      measure.name,
+      measure.unit,
+      ...results.map((result) => shownValue(measure, result)),
+    ]),
   ];
   // Quotes keep a comma inside a name from starting a new column.
   return lines.map((line) => line.map((cell) => `"${cell}"`).join(',')).join('\r\n');

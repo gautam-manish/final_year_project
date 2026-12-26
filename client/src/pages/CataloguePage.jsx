@@ -47,16 +47,33 @@ export function CataloguePage() {
     { title: 'Time', right: true, cell: (service) => formatMinutes(service.estimateMinutes) },
     { title: 'Skills', office: true, cell: (service) => skillWords(service.requiredSkills) },
     { title: 'Parts', office: true, cell: (service) => partWords(service.parts) },
-    { title: 'Labour', right: true, office: true, cell: (service) => formatMoney(service.labourPrice) },
+    {
+      title: 'Labour',
+      right: true,
+      office: true,
+      cell: (service) => formatMoney(service.labourPrice),
+    },
   ];
 
   return (
     <>
-      <PageHeader title="Catalogue" note="The services the garage offers. Times get better by themselves as jobs are finished.">
-        <Button look="main" onClick={() => setEditing('new')}>Add service</Button>
+      <PageHeader
+        title="Catalogue"
+        note="The services the garage offers. Times get better by themselves as jobs are finished."
+      >
+        <Button look="main" onClick={() => setEditing('new')}>
+          Add service
+        </Button>
       </PageHeader>
       <Loaded from={services}>
-        {({ items }) => <Table label="Services" columns={columns} rows={items} empty="No services yet. Add the first one." />}
+        {({ items }) => (
+          <Table
+            label="Services"
+            columns={columns}
+            rows={items}
+            empty="No services yet. Add the first one."
+          />
+        )}
       </Loaded>
       {editing && (
         <Dialog title={editing === 'new' ? 'Add service' : 'Edit service'} onClose={close} wide>

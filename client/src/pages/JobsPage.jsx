@@ -35,7 +35,11 @@ export function JobsPage() {
 
   return (
     <>
-      <PageHeader title="All jobs"><Button to="/jobs/new" look="main">New job</Button></PageHeader>
+      <PageHeader title="All jobs">
+        <Button to="/jobs/new" look="main">
+          New job
+        </Button>
+      </PageHeader>
       <div className="flex flex-wrap gap-x-3">
         <SearchBox label="Job number or number plate" onSearch={searchFor} />
         <select
@@ -48,13 +52,22 @@ export function JobsPage() {
           className="mb-4 h-10 rounded border border-edge bg-paper px-2.5"
         >
           <option value="">Every status</option>
-          {STATUS_NAMES.map((name) => <option key={name} value={name}>{statusWord(name)}</option>)}
+          {STATUS_NAMES.map((name) => (
+            <option key={name} value={name}>
+              {statusWord(name)}
+            </option>
+          ))}
         </select>
       </div>
       <Loaded from={jobs}>
         {({ items, total }) => (
           <>
-            <Table label="Jobs" columns={COLUMNS} rows={items} empty={search || status ? 'No job matches.' : 'No jobs yet. Register the first one.'} />
+            <Table
+              label="Jobs"
+              columns={COLUMNS}
+              rows={items}
+              empty={search || status ? 'No job matches.' : 'No jobs yet. Register the first one.'}
+            />
             <Pages page={page} total={total} onChange={setPage} />
           </>
         )}
@@ -68,9 +81,15 @@ function Pages({ page, total, onChange }) {
   if (lastPage <= 1) return null;
   return (
     <div className="mt-4 flex items-center gap-3">
-      <Button disabled={page === 1} onClick={() => onChange(page - 1)}>Newer</Button>
-      <span className="text-muted">Page {page} of {lastPage}</span>
-      <Button disabled={page === lastPage} onClick={() => onChange(page + 1)}>Older</Button>
+      <Button disabled={page === 1} onClick={() => onChange(page - 1)}>
+        Newer
+      </Button>
+      <span className="text-muted">
+        Page {page} of {lastPage}
+      </span>
+      <Button disabled={page === lastPage} onClick={() => onChange(page + 1)}>
+        Older
+      </Button>
     </div>
   );
 }

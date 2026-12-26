@@ -33,23 +33,37 @@ export function VehiclePicker({ onPick }) {
     <>
       <div className="flex flex-wrap gap-x-3">
         <SearchBox label="Number plate, name or phone" onSearch={setSearch} />
-        <Button className="mb-4" onClick={() => setAddingCustomer(true)}>New customer</Button>
+        <Button className="mb-4" onClick={() => setAddingCustomer(true)}>
+          New customer
+        </Button>
       </div>
       {search && (
         <Loaded from={customers}>
-          {({ items }) => (items.length === 0
-            ? <p className="text-muted">Nobody matches “{search}”. Add a new customer.</p>
-            : <CustomerChoices customers={items} onPick={onPick} onAddVehicle={setOwner} />)}
+          {({ items }) =>
+            items.length === 0 ? (
+              <p className="text-muted">Nobody matches “{search}”. Add a new customer.</p>
+            ) : (
+              <CustomerChoices customers={items} onPick={onPick} onAddVehicle={setOwner} />
+            )
+          }
         </Loaded>
       )}
       {addingCustomer && (
         <Dialog title="New customer" onClose={() => setAddingCustomer(false)}>
-          <CustomerForm saveLabel="Next: the vehicle" onSave={addCustomer} onCancel={() => setAddingCustomer(false)} />
+          <CustomerForm
+            saveLabel="Next: the vehicle"
+            onSave={addCustomer}
+            onCancel={() => setAddingCustomer(false)}
+          />
         </Dialog>
       )}
       {owner && (
         <Dialog title={`Vehicle of ${owner.name}`} onClose={() => setOwner(null)}>
-          <VehicleForm saveLabel="Add vehicle" onSave={addVehicle} onCancel={() => setOwner(null)} />
+          <VehicleForm
+            saveLabel="Add vehicle"
+            onSave={addVehicle}
+            onCancel={() => setOwner(null)}
+          />
         </Dialog>
       )}
     </>
@@ -61,7 +75,10 @@ function CustomerChoices({ customers, onPick, onAddVehicle }) {
     <ul className="border-y border-line bg-paper">
       {customers.slice(0, 6).map((customer) => (
         <li key={customer._id} className="border-b border-line px-4 py-3 last:border-0">
-          <p><span className="font-medium">{customer.name}</span> <span className="text-muted">{customer.phone}</span></p>
+          <p>
+            <span className="font-medium">{customer.name}</span>{' '}
+            <span className="text-muted">{customer.phone}</span>
+          </p>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
             {customer.vehicles.map((vehicle) => (
               <button
@@ -73,7 +90,13 @@ function CustomerChoices({ customers, onPick, onAddVehicle }) {
                 <NumberPlate number={vehicle.registrationNo} /> {vehicleName(vehicle)}
               </button>
             ))}
-            <button type="button" className="link text-muted" onClick={() => onAddVehicle(customer)}>Another vehicle</button>
+            <button
+              type="button"
+              className="link text-muted"
+              onClick={() => onAddVehicle(customer)}
+            >
+              Another vehicle
+            </button>
           </div>
         </li>
       ))}

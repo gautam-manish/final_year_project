@@ -33,9 +33,17 @@ export function DayBoard({ now, dayStart, dayEnd, mechanics }) {
           <div className="flex text-sm text-muted">
             <span className={`${NAME_CELL} py-2`}>{formatDay(board.start)}</span>
             <div className="relative flex-1">
-              {board.hours.filter((hour) => hour < board.end).map((hour) => (
-                <span key={hour} className="absolute top-2 pl-1" style={{ left: `${positionOn(board, hour)}%` }}>{formatTime(hour)}</span>
-              ))}
+              {board.hours
+                .filter((hour) => hour < board.end)
+                .map((hour) => (
+                  <span
+                    key={hour}
+                    className="absolute top-2 pl-1"
+                    style={{ left: `${positionOn(board, hour)}%` }}
+                  >
+                    {formatTime(hour)}
+                  </span>
+                ))}
             </div>
           </div>
           {mechanics.map((mechanic) => (
@@ -46,10 +54,22 @@ export function DayBoard({ now, dayStart, dayEnd, mechanics }) {
               </div>
               <div className="relative flex-1">
                 {board.hours.map((hour) => (
-                  <span key={hour} className="absolute inset-y-0 w-px bg-line" style={{ left: `${positionOn(board, hour)}%` }} />
+                  <span
+                    key={hour}
+                    className="absolute inset-y-0 w-px bg-line"
+                    style={{ left: `${positionOn(board, hour)}%` }}
+                  />
                 ))}
-                {mechanic.bars.map((bar) => <Bar key={`${bar.job._id} ${bar.kind} ${bar.from}`} bar={bar} board={board} />)}
-                {isOpen && <span ref={nowLine} className="absolute inset-y-0 w-0.5 bg-ink" style={{ left: `${positionOn(board, now)}%` }} />}
+                {mechanic.bars.map((bar) => (
+                  <Bar key={`${bar.job._id} ${bar.kind} ${bar.from}`} bar={bar} board={board} />
+                ))}
+                {isOpen && (
+                  <span
+                    ref={nowLine}
+                    className="absolute inset-y-0 w-0.5 bg-ink"
+                    style={{ left: `${positionOn(board, now)}%` }}
+                  />
+                )}
               </div>
             </div>
           ))}
@@ -71,7 +91,15 @@ function Bar({ bar: { job, kind, from, to }, board }) {
 
   // A pause is a thin band under the quick job that is done meanwhile.
   if (kind === 'PAUSE') {
-    return <span role="img" aria-label={words} title={words} className="absolute bottom-1 h-1.5 bg-amber" style={place} />;
+    return (
+      <span
+        role="img"
+        aria-label={words}
+        title={words}
+        className="absolute bottom-1 h-1.5 bg-amber"
+        style={place}
+      />
+    );
   }
   return (
     <Link
@@ -111,7 +139,10 @@ function Legend() {
   return (
     <ul className="flex flex-wrap gap-x-5 gap-y-1 border-t border-line px-4 py-2 text-sm text-muted">
       {items.map(([word, look]) => (
-        <li key={word} className="flex items-center gap-2"><span aria-hidden="true" className={look} />{word}</li>
+        <li key={word} className="flex items-center gap-2">
+          <span aria-hidden="true" className={look} />
+          {word}
+        </li>
       ))}
     </ul>
   );

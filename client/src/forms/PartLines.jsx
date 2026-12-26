@@ -25,7 +25,11 @@ export function PartLines({ lines, parts, errors, onChange }) {
                 onChange={(event) => changeLine(index, { part: event.target.value })}
               >
                 <option value="">Choose a part</option>
-                {parts.map((part) => <option key={part._id} value={part._id}>{part.name} ({part.unit})</option>)}
+                {parts.map((part) => (
+                  <option key={part._id} value={part._id}>
+                    {part.name} ({part.unit})
+                  </option>
+                ))}
               </select>
               <input
                 aria-label={`How many of part ${index + 1}`}
@@ -34,7 +38,10 @@ export function PartLines({ lines, parts, errors, onChange }) {
                 value={line.quantity}
                 onChange={(event) => changeLine(index, { quantity: event.target.value })}
               />
-              <Button aria-label={`Remove part ${index + 1}`} onClick={() => onChange(lines.filter((_, i) => i !== index))}>
+              <Button
+                aria-label={`Remove part ${index + 1}`}
+                onClick={() => onChange(lines.filter((_, i) => i !== index))}
+              >
                 Remove
               </Button>
             </div>

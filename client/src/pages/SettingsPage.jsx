@@ -17,7 +17,9 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" note="The scheduler uses these the next time it runs." />
-      <Loaded from={settings}>{(data) => <SettingsForm settings={data} onSave={saveSettings} />}</Loaded>
+      <Loaded from={settings}>
+        {(data) => <SettingsForm settings={data} onSave={saveSettings} />}
+      </Loaded>
     </>
   );
 }

@@ -25,5 +25,9 @@ export function Loaded({ from, children }) {
       </div>
     );
   }
-  return <p role="status" className="appear-late px-4 py-10 text-muted">Loading…</p>;
+  return (
+    <p role="status" className="appear-late px-4 py-10 text-muted">
+      Loading…
+    </p>
+  );
 }

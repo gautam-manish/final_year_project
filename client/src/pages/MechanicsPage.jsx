@@ -47,23 +47,44 @@ export function MechanicsPage() {
     { title: 'Email', office: true, cell: (mechanic) => mechanic.email },
     {
       title: 'On duty',
-      cell: (mechanic) => (mechanic.active
-        ? <Switch label={`${mechanic.name} is on duty`} on={mechanic.onDuty} onChange={() => changeDuty(mechanic)} />
-        : <span className="text-muted">Left the garage</span>),
+      cell: (mechanic) =>
+        mechanic.active ? (
+          <Switch
+            label={`${mechanic.name} is on duty`}
+            on={mechanic.onDuty}
+            onChange={() => changeDuty(mechanic)}
+          />
+        ) : (
+          <span className="text-muted">Left the garage</span>
+        ),
     },
   ];
 
   return (
     <>
       <PageHeader title="Mechanics" note="Only mechanics on duty are given work.">
-        <Button look="main" onClick={() => setEditing('new')}>Add mechanic</Button>
+        <Button look="main" onClick={() => setEditing('new')}>
+          Add mechanic
+        </Button>
       </PageHeader>
       <Loaded from={mechanics}>
-        {({ items }) => <Table label="Mechanics" columns={columns} rows={items} empty="No mechanics yet. Without one, no job can be given out." />}
+        {({ items }) => (
+          <Table
+            label="Mechanics"
+            columns={columns}
+            rows={items}
+            empty="No mechanics yet. Without one, no job can be given out."
+          />
+        )}
       </Loaded>
       {editing && (
         <Dialog title={editing === 'new' ? 'Add mechanic' : 'Edit mechanic'} onClose={close}>
-          <MechanicForm mechanic={editing === 'new' ? null : editing} saveLabel="Save mechanic" onSave={saveMechanic} onCancel={close} />
+          <MechanicForm
+            mechanic={editing === 'new' ? null : editing}
+            saveLabel="Save mechanic"
+            onSave={saveMechanic}
+            onCancel={close}
+          />
         </Dialog>
       )}
     </>

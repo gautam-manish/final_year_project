@@ -10,7 +10,10 @@ export function StockLevel({ part }) {
   return (
     <span className={`flex items-baseline gap-2.5 ${color}`}>
       <span aria-hidden="true" className="relative h-1.5 w-16 self-center bg-line">
-        <span className={`absolute inset-y-0 left-0 ${low ? 'bg-current' : 'bg-edge'}`} style={{ width: `${share}%` }} />
+        <span
+          className={`absolute inset-y-0 left-0 ${low ? 'bg-current' : 'bg-edge'}`}
+          style={{ width: `${share}%` }}
+        />
         <span className="absolute -inset-y-0.5 left-1/3 w-px bg-ink" />
       </span>
       {word}

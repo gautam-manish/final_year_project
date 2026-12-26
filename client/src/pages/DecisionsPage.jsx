@@ -13,11 +13,13 @@ export function DecisionsPage() {
       <PageHeader title="Why this order?" back={{ to: '/', label: 'Queue' }} />
       <div className="mb-8 max-w-2xl">
         <p>When a mechanic is free, the waiting job with the highest score goes next:</p>
-        <p className="my-3 font-medium">score = (minutes waited + minutes needed) ÷ minutes needed</p>
+        <p className="my-3 font-medium">
+          score = (minutes waited + minutes needed) ÷ minutes needed
+        </p>
         <p>
-          Every score grows while a job waits. A short job’s score grows fast, so it seldom waits behind a long repair.
-          A long repair’s score grows too, so its turn always comes. A job that must start now to meet the customer’s
-          deadline goes before the others.
+          Every score grows while a job waits. A short job’s score grows fast, so it seldom waits
+          behind a long repair. A long repair’s score grows too, so its turn always comes. A job
+          that must start now to meet the customer’s deadline goes before the others.
         </p>
       </div>
       <h2 className="mb-3 text-lg font-semibold">Latest decisions</h2>
@@ -28,11 +30,17 @@ export function DecisionsPage() {
 
 function DecisionList({ decisions }) {
   if (decisions.length === 0) {
-    return <p className="border-y border-line bg-paper px-4 py-10 text-muted">No decisions yet. The first one is made when a mechanic is free and a job is ready.</p>;
+    return (
+      <p className="border-y border-line bg-paper px-4 py-10 text-muted">
+        No decisions yet. The first one is made when a mechanic is free and a job is ready.
+      </p>
+    );
   }
   return (
     <ol className="border-b border-line bg-paper">
-      {decisions.map((decision) => <Decision key={decision._id} decision={decision} />)}
+      {decisions.map((decision) => (
+        <Decision key={decision._id} decision={decision} />
+      ))}
     </ol>
   );
 }
@@ -41,7 +49,9 @@ function Decision({ decision: { at, mechanic, chosenJob, reason, candidates } })
   return (
     <li className="grid gap-x-8 gap-y-3 border-t border-line px-4 py-5 lg:grid-cols-[19rem_1fr]">
       <div>
-        <p className="text-sm text-muted">{formatWhen(at)}, {mechanic.name}</p>
+        <p className="text-sm text-muted">
+          {formatWhen(at)}, {mechanic.name}
+        </p>
         <p className="mt-1.5 flex flex-wrap items-center gap-2">
           <NumberPlate number={chosenJob.vehicle.registrationNo} /> {workOf(chosenJob)}
         </p>
@@ -59,11 +69,21 @@ function Candidates({ candidates, chosenJob }) {
     <table className="w-full self-start text-sm">
       <thead>
         <tr className="text-left text-muted">
-          <th scope="col" className="pb-1 font-medium">Job</th>
-          <th scope="col" className="pb-1 text-right font-medium">Waited</th>
-          <th scope="col" className="pb-1 text-right font-medium">Needs</th>
-          <th scope="col" className="pb-1 text-right font-medium">Score</th>
-          <th scope="col" className="w-2/5 max-sm:hidden"><span className="sr-only">Score as a bar</span></th>
+          <th scope="col" className="pb-1 font-medium">
+            Job
+          </th>
+          <th scope="col" className="pb-1 text-right font-medium">
+            Waited
+          </th>
+          <th scope="col" className="pb-1 text-right font-medium">
+            Needs
+          </th>
+          <th scope="col" className="pb-1 text-right font-medium">
+            Score
+          </th>
+          <th scope="col" className="w-2/5 max-sm:hidden">
+            <span className="sr-only">Score as a bar</span>
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -71,12 +91,17 @@ function Candidates({ candidates, chosenJob }) {
           const chosen = job._id === chosenJob._id;
           return (
             <tr key={job._id} className={chosen ? 'font-medium text-brand' : ''}>
-              <td className="py-0.5"><JobLink job={job} /> {workOf(job)}</td>
+              <td className="py-0.5">
+                <JobLink job={job} /> {workOf(job)}
+              </td>
               <td className="py-0.5 text-right">{formatMinutes(waited)}</td>
               <td className="py-0.5 text-right">{formatMinutes(estimate)}</td>
               <td className="py-0.5 text-right">{score.toFixed(2)}</td>
               <td className="py-0.5 pl-4 max-sm:hidden">
-                <span className={`block h-2.5 ${chosen ? 'bg-brand' : 'bg-line'}`} style={{ width: `${(score / highest) * 100}%` }} />
+                <span
+                  className={`block h-2.5 ${chosen ? 'bg-brand' : 'bg-line'}`}
+                  style={{ width: `${(score / highest) * 100}%` }}
+                />
               </td>
             </tr>
           );

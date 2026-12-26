@@ -17,7 +17,9 @@ const COLUMNS = [
     title: 'Part',
     cell: (part) => (
       <>
-        <Link to={`/parts/${part._id}`} className="record-link">{part.name}</Link>
+        <Link to={`/parts/${part._id}`} className="record-link">
+          {part.name}
+        </Link>
         <span className="text-muted max-md:block"> per {part.unit}</span>
       </>
     ),
@@ -43,11 +45,18 @@ export function PartsPage() {
   return (
     <>
       <PageHeader title="Parts">
-        <Button look="main" onClick={() => setAdding(true)}>Add part</Button>
+        <Button look="main" onClick={() => setAdding(true)}>
+          Add part
+        </Button>
       </PageHeader>
       <Loaded from={parts}>
         {({ items }) => (
-          <Table label="Parts" columns={COLUMNS} rows={items} empty="No parts yet. Add the ones you keep on the shelf." />
+          <Table
+            label="Parts"
+            columns={COLUMNS}
+            rows={items}
+            empty="No parts yet. Add the ones you keep on the shelf."
+          />
         )}
       </Loaded>
       {adding && (

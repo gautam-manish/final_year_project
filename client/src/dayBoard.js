@@ -10,7 +10,8 @@ export function boardHours({ now, dayStart, dayEnd, mechanics }) {
   if (closes - opens <= MOST_HOURS * HOUR) return withHours(opens, closes);
 
   const bars = mechanics.flatMap((mechanic) => mechanic.bars);
-  const timesOf = (side) => [now, ...bars.map((bar) => bar[side])].map((time) => new Date(time).getTime());
+  const timesOf = (side) =>
+    [now, ...bars.map((bar) => bar[side])].map((time) => new Date(time).getTime());
   const earliest = Math.max(opens, Math.min(...timesOf('from')));
   const start = opens + Math.floor((earliest - opens) / HOUR) * HOUR;
   const needed = Math.ceil((Math.max(...timesOf('to')) - start) / HOUR);

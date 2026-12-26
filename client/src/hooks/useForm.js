@@ -14,7 +14,12 @@ export function useForm(schema, firstValues, save) {
   }
 
   function bind(name) {
-    return { name, value: values[name], error: errors[name], onChange: (event) => set(name, event.target.value) };
+    return {
+      name,
+      value: values[name],
+      error: errors[name],
+      onChange: (event) => set(name, event.target.value),
+    };
   }
 
   async function submit(event) {

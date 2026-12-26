@@ -1,9 +1,23 @@
 // Every date and time is shown in the garage's own time, wherever the browser is.
 const GARAGE_TIME = { timeZone: 'Asia/Kathmandu' };
 
-const timeFormat = new Intl.DateTimeFormat('en-GB', { ...GARAGE_TIME, hour: '2-digit', minute: '2-digit' });
-const dayFormat = new Intl.DateTimeFormat('en-GB', { ...GARAGE_TIME, weekday: 'short', day: 'numeric', month: 'short' });
-const dateFormat = new Intl.DateTimeFormat('en-GB', { ...GARAGE_TIME, day: 'numeric', month: 'short', year: 'numeric' });
+const timeFormat = new Intl.DateTimeFormat('en-GB', {
+  ...GARAGE_TIME,
+  hour: '2-digit',
+  minute: '2-digit',
+});
+const dayFormat = new Intl.DateTimeFormat('en-GB', {
+  ...GARAGE_TIME,
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+});
+const dateFormat = new Intl.DateTimeFormat('en-GB', {
+  ...GARAGE_TIME,
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
 const wholeRupees = new Intl.NumberFormat('en-IN');
 const rupeesAndPaisa = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2 });
 

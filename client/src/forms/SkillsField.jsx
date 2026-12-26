@@ -20,7 +20,12 @@ export function SkillsField({ label, skills, value, error, onChange }) {
       <legend className="mb-1.5 font-medium">{label}</legend>
       <div className="flex flex-wrap gap-x-6 gap-y-2">
         {choices.map((skill) => (
-          <CheckBox key={skill} label={skillWords([skill])} checked={value.includes(skill)} onChange={() => toggle(skill)} />
+          <CheckBox
+            key={skill}
+            label={skillWords([skill])}
+            checked={value.includes(skill)}
+            onChange={() => toggle(skill)}
+          />
         ))}
       </div>
       {error && <p className="mt-1 text-sm text-danger">{error}</p>}

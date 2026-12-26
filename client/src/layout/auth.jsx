@@ -34,7 +34,9 @@ export function AuthProvider({ children }) {
     setUser(null);
   }
 
-  return <AuthContext value={{ user, error, retry: findUser, signIn, signOut }}>{children}</AuthContext>;
+  return (
+    <AuthContext value={{ user, error, retry: findUser, signIn, signOut }}>{children}</AuthContext>
+  );
 }
 
 export function useAuth() {

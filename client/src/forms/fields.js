@@ -29,11 +29,20 @@ export function paisaToInput(paisa) {
 
 // The lines of PartLines.jsx, for a catalogue service and for a diagnosis.
 export const partLines = z
-  .array(z.object({ part: z.string().min(1, 'Choose a part or remove the line'), quantity: wholeNumber({ min: 1, max: 100 }) }))
+  .array(
+    z.object({
+      part: z.string().min(1, 'Choose a part or remove the line'),
+      quantity: wholeNumber({ min: 1, max: 100 }),
+    }),
+  )
   .superRefine((lines, context) => {
     lines.forEach((line, index) => {
       if (lines.findIndex((other) => other.part === line.part) < index) {
-        context.addIssue({ code: 'custom', path: [index, 'part'], message: 'This part is already in the list' });
+        context.addIssue({
+          code: 'custom',
+          path: [index, 'part'],
+          message: 'This part is already in the list',
+        });
       }
     });
   });
