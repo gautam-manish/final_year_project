@@ -10,10 +10,12 @@ export function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-// Matches a registration number however the spaces were typed: "ba2pa" finds "BA 2 PA 4561".
-export function registrationPattern(search) {
-  const characters = [...String(search).replace(/\s+/g, '')];
-  return new RegExp(characters.map(escapeRegex).join('\\s*'), 'i');
+// Matches a registration number however it is spaced: "ba2pa" and "BA-2-PA" find "BA 2 PA 4561".
+// With `whole`, only the complete number matches and not a part of it.
+export function registrationPattern(search, { whole = false } = {}) {
+  const characters = [...String(search).replace(/[\s-]+/g, '')];
+  const pattern = characters.map(escapeRegex).join('[\\s-]*');
+  return new RegExp(whole ? `^${pattern}$` : pattern, 'i');
 }
 
 // Deletes a record nothing refers to; one that is in use is only switched off,

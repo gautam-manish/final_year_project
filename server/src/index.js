@@ -10,6 +10,12 @@ if (!config.jwtSecret) {
 await connectDatabase();
 await startScheduler();
 
-app.listen(config.port, () => {
+app.listen(config.port, (error) => {
+  if (error?.code === 'EADDRINUSE') {
+    console.error(`Port ${config.port} is already in use. Is GarageFlow already running?`);
+    console.error('Stop the program that uses it, then start again.');
+    process.exit(1);
+  }
+  if (error) throw error;
   console.log(`GarageFlow server on http://localhost:${config.port}`);
 });

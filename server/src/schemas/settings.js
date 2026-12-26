@@ -2,8 +2,8 @@ import { z } from 'zod';
 import { DAY_NAMES } from '../scheduler/clock.js';
 import { money, wholeNumber } from './fields.js';
 
-const minutes = wholeNumber(0, 'Enter whole minutes, zero or more.');
-const someMinutes = wholeNumber(1, 'Enter at least 1 minute.');
+const minutes = wholeNumber(0, 600);
+const someMinutes = wholeNumber(1, 600);
 const share = z
   .number('Enter a number between 0 and 1.')
   .min(0, 'Enter a number between 0 and 1.')
