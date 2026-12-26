@@ -20,7 +20,6 @@ const MOVEMENT_WORDS = {
   RESERVE: 'Reserved for a job',
   RELEASE: 'No longer reserved',
   CONSUME: 'Used on a job',
-  ADJUST: 'Corrected',
 };
 const MOVEMENT_COLUMNS = [
   { title: 'When', cell: (movement) => formatWhen(movement.createdAt) },
