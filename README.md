@@ -8,4 +8,32 @@ It is a final-year BCA project built with MongoDB, Express, React and Node.js.
 
 - [Project specification](docs/spec.md)
 
-The project is being built module by module. Setup steps are added here as each part lands.
+The project is being built module by module.
+
+## Setup
+
+Needs Node.js 20.6 or newer and Docker (for MongoDB).
+
+```bash
+docker compose up -d
+```
+
+```bash
+npm run setup
+```
+
+```bash
+npm run seed
+```
+
+```bash
+npm run dev
+```
+
+`npm test` runs the tests. `npm run seed -- --reset` deletes the data and loads the demo again.
+
+| Demo sign-in | Email | Password |
+|---|---|---|
+| Manager | manager@garageflow.test | manager-demo-2026 |
+| Mechanic (general, engine) | ramesh@garageflow.test | mechanic-demo-2026 |
+| Mechanic (general, electrical) | sita@garageflow.test | mechanic-demo-2026 |
