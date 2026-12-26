@@ -76,11 +76,13 @@
   }
   /* The name of a record in a list. A whole column of underlines would be noise. */
   .record-link {
+    color: var(--color-brand);
     text-align: left;
     font-weight: 500;
     text-underline-offset: 3px;
   }
-  .record-link:hover {
+  .record-link:hover,
+  .record-link:focus-visible {
     text-decoration: underline;
   }
 }
