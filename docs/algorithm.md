@@ -117,6 +117,9 @@ a mechanic to pause only when all of this is true:
 If several mechanics fit, the one with the most budget left is asked. After the quick job the
 mechanic must return to the paused job. It never goes back to the queue.
 
+A mechanic whose own long job is past its estimate can be asked to pause too: the other rules
+still apply, and the mechanic can say no.
+
 A quick job that takes longer than planned can push a pause slightly over the budget. The long
 job then has no budget left and cannot be interrupted again.
 

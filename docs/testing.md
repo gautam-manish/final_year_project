@@ -8,7 +8,8 @@ examiner would.
 
 - On Linux with Node 25.2.1 and Chrome. Windows and macOS were not tried.
 - With the ports 4050 and 5150 and the database `garageflow_tester1` instead of the usual ones.
-- The database container was already running, so `docker compose up` and `stop` were not run.
+- The database container was already running, so `docker compose up` and `stop` were not run
+  (case 27 ran them).
 - In a browser with two roles side by side, one step at a time, and with scripts that click through
   the real pages in a headless Chrome.
 - On 26 December 2026 (project dates), up to commit `4870ebf`; the later fixes
@@ -44,6 +45,11 @@ examiner would.
 | 24 | Numbers on screen | Scores, ready times, bill totals, stock and dashboard against the database | Pass |
 | 25 | Printing a bill | The page printed to a PDF by Chrome | Pass: only the bill |
 | 26 | Started twice | `npm run dev` while it is already running, tried again at `bb3ba35` | Pass: the server says port 4050 is in use, Vite says another dev process is running (with a long trace of its own) |
+| 27 | Fresh start with an empty database | Walkthrough Part 1 and all 18 steps from a new clone of `476d8e3`, on a new database volume and the usual ports, then "Get new code later" | Pass: 217 tests, data kept after stop and start. One failure: on the comparison page the number beside the longest bar broke onto two lines; fixed, and seen again at `9a0b704` |
+
+Case 27 was run on Linux in a Chromium browser, the mechanic at `127.0.0.1` so that both sign-ins
+stayed. The three programs and the MongoDB image were already installed. Printing was checked
+through the print styles only, and "Download as CSV" was not pressed.
 
 In case 23 the arrivals were registered through the server's addresses; everything else was done
 on the pages.
@@ -95,7 +101,6 @@ the same screen is later than the deadline. The specification does not ask for a
 
 - Windows and macOS, Firefox and Safari, a screen reader.
 - MongoDB Atlas.
-- A new, empty database container.
 - A real printer.
 - The mechanic's pages with the keyboard only.
 - Several real days in a row, such as a job left unfinished overnight.
