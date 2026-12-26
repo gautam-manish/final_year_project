@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { money, recordId, skillList, wholeNumber } from './fields.js';
+import { money, partLines, recordId, skillList, wholeNumber } from './fields.js';
 
 const partId = recordId('Choose the part.');
 
@@ -28,9 +28,7 @@ export const jobSchema = z
   });
 
 export const doneSchema = z.object({
-  parts: z
-    .array(z.object({ part: partId, usedQty: wholeNumber(0, 'Enter zero or more.') }))
-    .default([]),
+  parts: partLines({ part: partId, usedQty: wholeNumber(0, 'Enter zero or more.') }).default([]),
 });
 
 const diagnosisNotes = z
@@ -48,9 +46,7 @@ export const diagnosisSchema = z.discriminatedUnion(
       diagnosisNotes,
       estimateMinutes: wholeNumber(1, 'Enter the minutes the repair takes.'),
       requiredSkills: skillList.refine((skills) => skills.length > 0, 'Choose a skill.'),
-      parts: z.array(
-        z.object({ part: partId, quantity: wholeNumber(1, 'Enter a quantity of 1 or more.') }),
-      ),
+      parts: partLines({ part: partId, quantity: wholeNumber(1, 'Enter a quantity of 1 or more.') }),
       labourPrice: money,
     }),
   ],

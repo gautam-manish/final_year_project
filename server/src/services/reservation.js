@@ -1,5 +1,4 @@
 // What jobs do to stock: reserve, release and consume. All of it runs inside transactions.
-import { inTransaction } from '../db.js';
 import { conflict } from '../errors.js';
 import { Part } from '../models/Part.js';
 import { recordMovement } from '../models/StockMovement.js';
@@ -27,26 +26,6 @@ export async function reserveAndMakeReady(job, { userId, now, session }) {
   }
   moveJob(job, 'READY', { at: now, by: userId });
   await job.save({ session });
-}
-
-// Saves a job as READY with all its parts, or as WAITING_PARTS with none.
-// loadJob(session) runs inside each transaction, so every attempt starts from fresh data.
-export async function reserveOrWait(loadJob, { userId, now }) {
-  try {
-    return await inTransaction(async (session) => {
-      const job = await loadJob(session);
-      await reserveAndMakeReady(job, { userId, now, session });
-      return job;
-    });
-  } catch (error) {
-    if (!(error instanceof PartsShort)) throw error;
-  }
-  return inTransaction(async (session) => {
-    const job = await loadJob(session);
-    moveJob(job, 'WAITING_PARTS', { at: now, by: userId });
-    await job.save({ session });
-    return job;
-  });
 }
 
 // Gives back everything a cancelled job had reserved.

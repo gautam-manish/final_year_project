@@ -33,6 +33,8 @@ Where the project differs from [the specification](spec.md), or fills a gap in i
 - **Sending the diagnosis finishes the diagnosis job.** No separate Done press.
 - **A mechanic may report a part that was not planned**; it is added to the job and billed.
 - **A planned part the mechanic does not mention counts as used**, so Done can be one press.
+- **A mechanic's view of a job has no prices**, as mechanics do not see the garage's finances.
+- **The job list is searchable by number or plate and comes 20 to a page**, with a `total`.
 
 ## Algorithm
 
@@ -71,5 +73,3 @@ Where the project differs from [the specification](spec.md), or fills a gap in i
   when the garage empties, would make the number depend on one last long job.
 - **The random generator is written by hand (Park-Miller).** JavaScript's own generator cannot
   start from a seed.
-- **A mechanic's view of a job has no prices**, as mechanics do not see the garage's finances.
-- **The job list is searchable by number or plate and comes 20 to a page**, with a `total`.

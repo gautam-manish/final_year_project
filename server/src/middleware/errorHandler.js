@@ -12,8 +12,9 @@ function toAppError(error) {
   if (error instanceof AppError) return error;
   // A malformed id in the address, such as /api/customers/abc.
   if (error.name === 'CastError') return new AppError(404, 'NOT_FOUND', 'Record was not found.');
-  if (error.type === 'entity.parse.failed') {
-    return new AppError(400, 'BAD_REQUEST', 'The request could not be read.');
+  // Express marks its own complaints about a request (unreadable, too large) with 4xx.
+  if (error.status >= 400 && error.status < 500) {
+    return new AppError(error.status, 'BAD_REQUEST', 'The request could not be read.');
   }
   // MongoDB refused a second record with the same unique value.
   if (error.code === 11000) {
