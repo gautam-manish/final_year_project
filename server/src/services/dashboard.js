@@ -1,11 +1,11 @@
 // The figures of the dashboard page (spec section 10).
+import { Bill } from '../models/Bill.js';
 import { Job } from '../models/Job.js';
 import { Part } from '../models/Part.js';
 import { toWorkingMinutes } from '../scheduler/clock.js';
 import { getSettings } from './settings.js';
 
-const DAYS_COUNTED = 7;
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const FINISHED_SHOWN = 10;
 
 // Midnight in Nepal at the start of the current day.
 function startOfToday(now) {
@@ -13,38 +13,35 @@ function startOfToday(now) {
   return new Date(`${date}T00:00:00+05:45`);
 }
 
-const minutesBetween = (from, to, settings) =>
-  toWorkingMinutes(to, settings) - toWorkingMinutes(from, settings);
-
-// Working minutes from arrival to start. Repairs are left out: they keep the arrival time
-// of their diagnosis, so their number would include the diagnosis and the customer's answer.
-async function averageWait(since, settings) {
-  const jobs = await Job.find({ startedAt: { $gte: since }, type: { $ne: 'REPAIR' } });
+// Working minutes from arrival to start of the jobs started today. Repairs are left out:
+// they keep the arrival time of their diagnosis, so their number would include the
+// diagnosis and the customer's answer.
+async function averageWait(today, settings) {
+  const jobs = await Job.find({ startedAt: { $gte: today }, type: { $ne: 'REPAIR' } });
   if (jobs.length === 0) return null;
-  const waits = jobs.map((job) => minutesBetween(job.arrivedAt, job.startedAt, settings));
-  return Math.round(waits.reduce((total, wait) => total + wait, 0) / waits.length);
+  const minutes = (date) => toWorkingMinutes(date, settings);
+  const total = jobs.reduce((sum, job) => sum + minutes(job.startedAt) - minutes(job.arrivedAt), 0);
+  return Math.round(total / jobs.length);
 }
 
-// The ready time first promised to the customer against the time the job really finished.
-async function quotedAgainstActual(since, settings) {
-  const jobs = await Job.find({ finishedAt: { $gte: since }, quotedReadyTo: { $ne: null } })
+// The last finished jobs, with the ready time first promised and the time they were done.
+async function lastFinished() {
+  const jobs = await Job.find({ status: 'DONE', quotedReadyTo: { $ne: null } })
     .sort({ finishedAt: -1 })
-    .select('jobNumber quotedReadyFrom quotedReadyTo finishedAt');
-  const rows = jobs.map((job) => {
-    const late = job.finishedAt > job.quotedReadyTo;
-    const lateMinutes = late ? minutesBetween(job.quotedReadyTo, job.finishedAt, settings) : 0;
-    return { ...job.toJSON(), lateMinutes };
-  });
-  const onTime = rows.filter((row) => row.finishedAt <= row.quotedReadyTo).length;
-  return { total: rows.length, onTime, jobs: rows.slice(0, 10) };
+    .limit(FINISHED_SHOWN)
+    .select('jobNumber vehicle quotedReadyFrom quotedReadyTo finishedAt')
+    .populate('vehicle', 'registrationNo');
+  return jobs.map(({ _id, jobNumber, vehicle, quotedReadyFrom, quotedReadyTo, finishedAt }) => ({
+    job: { _id, jobNumber, vehicle },
+    quotedReadyFrom,
+    quotedReadyTo,
+    finishedAt,
+  }));
 }
 
-async function openJobCounts() {
-  const counts = await Job.aggregate([
-    { $match: { status: { $nin: ['DONE', 'CANCELLED'] } } },
-    { $group: { _id: '$status', count: { $sum: 1 } } },
-  ]);
-  return Object.fromEntries(counts.map(({ _id, count }) => [_id, count]));
+async function unpaidBills() {
+  const bills = await Bill.find({ status: 'UNPAID' }).select('total');
+  return { count: bills.length, total: bills.reduce((sum, bill) => sum + bill.total, 0) };
 }
 
 function lowStockParts() {
@@ -54,12 +51,13 @@ function lowStockParts() {
 
 export async function dashboardFigures(now) {
   const settings = await getSettings();
-  const since = new Date(now.getTime() - DAYS_COUNTED * MS_PER_DAY);
+  const today = startOfToday(now);
   return {
-    doneToday: await Job.countDocuments({ finishedAt: { $gte: startOfToday(now) } }),
-    averageWaitMinutes: await averageWait(since, settings),
-    quotes: await quotedAgainstActual(since, settings),
-    openJobs: await openJobCounts(),
+    doneToday: await Job.countDocuments({ finishedAt: { $gte: today } }),
+    averageWaitToday: await averageWait(today, settings),
+    waitingNow: await Job.countDocuments({ status: 'READY' }),
+    unpaidBills: await unpaidBills(),
+    finished: await lastFinished(),
     lowStock: await lowStockParts(),
   };
 }

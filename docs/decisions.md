@@ -68,4 +68,5 @@ Where the project differs from [the specification](spec.md), or fills a gap in i
   one evening job would halve a catalogue estimate.
 - **Average wait leaves repair jobs out.** A repair keeps the arrival time of its diagnosis,
   so it would also count the diagnosis and the wait for the customer's answer.
-- **The dashboard averages the last 7 days.** The spec names no period.
+- **The dashboard's average wait is today's**, and it also shows the queue length and unpaid
+  bills. The spec names no period and does not list these two.

@@ -72,8 +72,8 @@ A list answers `{ "items": [...] }`; lists of records hide switched-off ones unl
   are done or cancelled. Each done job adds its labour and the parts really used. The lines
   are copied into the bill, so it never changes later. A visit is billed once and paid once.
 - **Dashboard.** Jobs done today (Nepal date); average working minutes from arrival to start
-  and ready times promised against actual, both over the last 7 days; open jobs by status;
-  parts whose free stock is at or below the reorder level.
+  of the jobs started today; jobs waiting in the queue; unpaid bills; the last 10 finished jobs
+  with the ready time promised and the time done; parts at or below the reorder level.
 - **Learning.** When a job with exactly one service is done, the catalogue estimate moves
   towards the time it took: `0.3 × actual + 0.7 × old`, with `actual` kept between half and
   twice the old value. Example: estimate 40, actual 50, new estimate 43.
