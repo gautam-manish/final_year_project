@@ -22,6 +22,20 @@ Where the project differs from [the specification](spec.md), or fills a gap in i
 - **`PUT` changes only the fields sent**, so a single switch such as "on duty" is one small request.
 - **One set of demo passwords in `server/.env`**: one for the manager, one for both mechanics.
 
+## Jobs and stock
+
+- **A job's part line has `quantity` too.** The spec has `reservedQty` and `usedQty`; a job
+  waiting for parts has nothing reserved, so the planned quantity needs its own field.
+  `reservedQty` goes back to 0 when the job is done or cancelled.
+- **`history` on the job** (status, time, person), because the job page shows it.
+- **Waiting jobs are also retried after Done and Cancel.** The spec names stock-in only, but
+  released parts would otherwise lie free while a job waits for them.
+- **Sending the diagnosis finishes the diagnosis job.** No separate Done press.
+- **A mechanic may report a part that was not planned**; it is added to the job and billed.
+- **A planned part the mechanic does not mention counts as used**, so Done can be one press.
+- **A mechanic's view of a job has no prices**, as mechanics do not see the garage's finances.
+- **The job list is searchable by number or plate and comes 20 to a page**, with a `total`.
+
 ## Algorithm
 
 - **Working minutes are counted from 1 January 1970.** The scheduler only needs differences, so

@@ -21,7 +21,7 @@ The checks are on the server, so hiding a button in the page is never the only p
 | `src/routes/` | One file per address group: reads the request, sends the answer |
 | `src/schemas/` | The Zod rules for each form |
 | `src/middleware/` | Sign-in and role check, validation, errors |
-| `src/services/` | Work that touches several records (stock, settings, change messages) |
+| `src/services/` | Work that touches several records ([jobs and stock](jobs-and-stock.md), settings, change messages) |
 | `src/models/` | The collections ([database](database.md)) |
 | `src/seed/` | `npm run seed` |
 
@@ -45,7 +45,7 @@ A list answers `{ "items": [...] }`; lists of records hide switched-off ones unl
 | Method and address | Who | Does |
 |---|---|---|
 | `POST /api/auth/login`, `/logout`, `GET /api/auth/me` | anyone | Sign in, out, who am I |
-| `GET`, `POST /api/customers`; `GET`, `PUT`, `DELETE /api/customers/:id` | manager | Customers; `?search=` name or phone; one customer includes its vehicles |
+| `GET`, `POST /api/customers`; `GET`, `PUT`, `DELETE /api/customers/:id` | manager | Customers; `?search=` name, phone or plate; each customer includes its vehicles |
 | the same five for `/api/vehicles` | manager | Vehicles; `?search=` registration, `?customer=` |
 | the same five for `/api/services` | manager | Catalogue; `?vehicleType=` |
 | the same five for `/api/mechanics` | manager | Mechanics, their skills and duty |
@@ -55,6 +55,12 @@ A list answers `{ "items": [...] }`; lists of records hide switched-off ones unl
 | `GET /api/parts/:id/movements` | manager | Stock history of a part |
 | `GET`, `PUT /api/settings` | manager | Rules and working hours |
 | `GET /api/skills` | both | Skills the mechanics have, for forms |
+| `POST /api/jobs/preview` | manager | Time, parts and price of a new job, without saving it |
+| `POST /api/jobs`, `GET /api/jobs` | manager | Register; list with `?status=`, `?vehicle=`, `?customer=`, `?search=`, `?page=` |
+| `GET /api/jobs/:id` | manager, or the job's mechanic | One job with history, its diagnosis or repair |
+| `POST /api/jobs/:id/approve`, `/decline`, `/cancel` | manager | The customer's answer; cancel |
+| `POST /api/jobs/:id/start`, `/done` | the job's mechanic | Start; finish with the parts used |
+| `POST /api/jobs/:id/diagnosis` | the job's mechanic | Result of a diagnosis; creates the repair |
 
 ## Related files
 

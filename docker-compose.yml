@@ -11,6 +11,10 @@ services:
     volumes:
       - mongo-data:/data/db
     mem_limit: 512m
+    # The default of 1024 open files is too low: MongoDB keeps a file per collection and index,
+    # and it stops with "Too many open files" when they run out.
+    ulimits:
+      nofile: 65536
     healthcheck:
       test: >
         mongosh --port 27018 --quiet --eval

@@ -15,6 +15,12 @@ const MANAGER_ONLY = [
     ['put', `/api/${name}/${ID}`],
     ['delete', `/api/${name}/${ID}`],
   ]),
+  ['get', '/api/jobs'],
+  ['post', '/api/jobs'],
+  ['post', '/api/jobs/preview'],
+  ['post', `/api/jobs/${ID}/approve`],
+  ['post', `/api/jobs/${ID}/decline`],
+  ['post', `/api/jobs/${ID}/cancel`],
   ['get', `/api/parts/${ID}`],
   ['post', '/api/parts'],
   ['put', `/api/parts/${ID}`],
@@ -24,6 +30,11 @@ const MANAGER_ONLY = [
   ['get', '/api/settings'],
   ['put', '/api/settings'],
 ];
+// The manager does not do the mechanic's work.
+const MECHANIC_ONLY = ['start', 'done', 'diagnosis'].map((action) => [
+  'post',
+  `/api/jobs/${ID}/${action}`,
+]);
 // Open to both roles.
 const SIGNED_IN = [
   ['get', '/api/auth/me'],
@@ -42,7 +53,7 @@ beforeAll(async () => {
 afterAll(stopDatabase);
 
 describe('access', () => {
-  it.each([...MANAGER_ONLY, ...SIGNED_IN])('%s %s needs a sign-in', async (method, address) => {
+  it.each([...MANAGER_ONLY, ...MECHANIC_ONLY, ...SIGNED_IN, ['get', `/api/jobs/${ID}`]])('%s %s needs a sign-in', async (method, address) => {
     const response = await request(app)[method](address);
     expect(response.status).toBe(401);
   });
@@ -51,6 +62,11 @@ describe('access', () => {
     const response = await mechanic[method](address);
     expect(response.status).toBe(403);
     expect(response.body.error.code).toBe('NOT_ALLOWED');
+  });
+
+  it.each(MECHANIC_ONLY)('%s %s is refused to the manager', async (method, address) => {
+    const manager = await signIn('manager@test.local');
+    expect((await manager[method](address)).status).toBe(403);
   });
 
   it('shows a mechanic the parts without prices or money figures', async () => {
