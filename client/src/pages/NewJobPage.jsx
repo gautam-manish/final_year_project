@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router';
 import { api } from '../api/client.js';
 import { Button } from '../components/Button.jsx';
 import { ChoiceButtons } from '../components/ChoiceButtons.jsx';
-import { Field } from '../components/Field.jsx';
+import { CheckBox, Field } from '../components/Field.jsx';
 import { JobPreview } from '../components/JobPreview.jsx';
 import { NumberPlate } from '../components/NumberPlate.jsx';
 import { PageHeader } from '../components/PageHeader.jsx';
@@ -13,7 +13,7 @@ import { ServicePicker } from '../forms/ServicePicker.jsx';
 import { VehiclePicker } from '../forms/VehiclePicker.jsx';
 import { vehicleName } from '../jobs.js';
 
-const EMPTY_JOB = { customer: null, vehicle: null, kind: 'SERVICES', services: [], reportedProblem: '', deadline: '' };
+const EMPTY_JOB = { customer: null, vehicle: null, kind: 'SERVICES', services: [], reportedProblem: '', hasDeadline: false, deadline: '' };
 const KINDS = [['SERVICES', 'Services from the catalogue'], ['DIAGNOSIS', 'Needs diagnosis']];
 
 export function NewJobPage() {
@@ -65,14 +65,23 @@ export function NewJobPage() {
                   onChange={(event) => change({ reportedProblem: event.target.value })}
                 />
               </Step>
-              <Step title="Deadline" note="Only if the customer really must leave by a certain time.">
-                <Field
-                  label="Must be ready by"
-                  type="datetime-local"
-                  value={job.deadline}
-                  error={errors.deadline}
-                  onChange={(event) => change({ deadline: event.target.value })}
+              <Step title="Deadline">
+                <CheckBox
+                  label="The customer must have it back by a certain time"
+                  hint="Such a job may go before others, so tick this only if it is really so."
+                  checked={job.hasDeadline}
+                  onChange={(event) => change({ hasDeadline: event.target.checked, deadline: '' })}
                 />
+                {job.hasDeadline && (
+                  <Field
+                    className="mt-4"
+                    label="Must be ready by"
+                    type="datetime-local"
+                    value={job.deadline}
+                    error={errors.deadline}
+                    onChange={(event) => change({ deadline: event.target.value })}
+                  />
+                )}
               </Step>
             </>
           )}
@@ -83,11 +92,10 @@ export function NewJobPage() {
   );
 }
 
-function Step({ title, note, error, children }) {
+function Step({ title, error, children }) {
   return (
     <section className="border-t border-line py-6 last:border-b">
       <h2 className="mb-3 text-lg font-semibold">{title}</h2>
-      {note && <p className="-mt-2 mb-3 text-muted">{note}</p>}
       {children}
       {error && <p role="alert" className="mt-3 text-danger">{error}</p>}
     </section>

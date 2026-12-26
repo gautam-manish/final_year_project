@@ -9,7 +9,7 @@ import { formatDate, formatMoney } from '../format.js';
 import { useLoad } from '../hooks/useLoad.js';
 
 const COLUMNS = [
-  { title: 'Bill', cell: (bill) => <Link to={`/bills/${bill._id}`} className="link font-condensed font-semibold">{bill.billNumber}</Link> },
+  { title: 'Bill', cell: (bill) => <Link to={`/bills/${bill._id}`} className="record-link font-condensed font-semibold">{bill.billNumber}</Link> },
   { title: 'Vehicle', office: true, cell: (bill) => <NumberPlate number={bill.rootJob.vehicle.registrationNo} /> },
   { title: 'Customer', cell: (bill) => bill.customer.name },
   { title: 'Date', office: true, cell: (bill) => formatDate(bill.createdAt) },

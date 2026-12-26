@@ -36,7 +36,7 @@ export function JobPreview({ body, error, onRegister }) {
 
   return (
     <aside className="border-y border-line bg-paper px-5 py-5 lg:sticky lg:top-7">
-      <h2 className="text-lg font-semibold">Ready time</h2>
+      <h2 className="text-muted">The customer can be told</h2>
       <div aria-live="polite" className="mt-2 mb-5 min-h-16">
         <PreviewText isComplete={Boolean(body)} {...answer} />
       </div>
@@ -55,8 +55,8 @@ function PreviewText({ isComplete, preview, problem }) {
   const shortParts = parts.filter((line) => line.available < line.quantity);
   return (
     <>
-      {readyFrom && <p className="text-xl font-semibold">{readyRange(readyFrom, readyTo)}</p>}
-      <dl className="mt-3 grid grid-cols-[1fr_auto] gap-y-1">
+      {readyFrom && <p className="text-3xl leading-tight font-semibold">{readyRange(readyFrom, readyTo)}</p>}
+      <dl className="mt-4 grid grid-cols-[1fr_auto] gap-y-1">
         <dt className="text-muted">Work</dt>
         <dd className="text-right">{formatMinutes(estimateMinutes)}</dd>
         <dt className="text-muted">Labour and parts</dt>

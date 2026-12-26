@@ -17,7 +17,7 @@ const FINISHED_COLUMNS = [
   { title: 'Result', cell: (line) => <Result line={line} /> },
 ];
 const STOCK_COLUMNS = [
-  { title: 'Part', cell: (part) => <Link to={`/parts/${part._id}`} className="link font-medium">{part.name}</Link> },
+  { title: 'Part', cell: (part) => <Link to={`/parts/${part._id}`} className="record-link">{part.name}</Link> },
   { title: 'Free to use', right: true, cell: (part) => part.available },
   { title: 'Level', cell: (part) => <StockLevel part={part} /> },
 ];

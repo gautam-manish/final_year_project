@@ -5,7 +5,6 @@ import { api } from '../api/client.js';
 import { Button } from '../components/Button.jsx';
 import { ConfirmDialog } from '../components/ConfirmDialog.jsx';
 import { JobFacts, JobHistory, JobParts } from '../components/JobDetails.jsx';
-import { JobLink } from '../components/JobLink.jsx';
 import { Loaded } from '../components/Loaded.jsx';
 import { NumberPlate } from '../components/NumberPlate.jsx';
 import { StatusMark } from '../components/StatusMark.jsx';
@@ -101,8 +100,8 @@ function JobActions({ job, reload }) {
 
 // A diagnosis and the repair that came from it point at each other.
 function Relatives({ job: { parentJob, repair } }) {
-  if (parentJob) return <p className="mt-4">This repair comes from the diagnosis <JobLink job={parentJob} />.</p>;
-  if (repair) return <p className="mt-4 flex flex-wrap gap-x-2">The repair from this diagnosis is <JobLink job={repair} /> <StatusMark status={repair.status} /></p>;
+  if (parentJob) return <p className="mt-4">This repair comes from the diagnosis <Link to={`/jobs/${parentJob._id}`} className="link">{parentJob.jobNumber}</Link>.</p>;
+  if (repair) return <p className="mt-4 flex flex-wrap gap-x-2">The repair from this diagnosis is <Link to={`/jobs/${repair._id}`} className="link">{repair.jobNumber}</Link> <StatusMark status={repair.status} /></p>;
   return null;
 }
 
