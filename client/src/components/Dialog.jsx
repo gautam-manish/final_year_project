@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 
 // The browser's own <dialog>: it keeps the keyboard inside, closes with Escape and
 // gives the focus back to the button that opened it.
@@ -6,7 +6,9 @@ export function Dialog({ title, onClose, children, wide = false }) {
   const dialog = useRef(null);
   const titleId = useId();
 
-  useEffect(() => {
+  // A layout effect closes the dialog while it is still on the page. Closing it later, as useEffect
+  // would, is too late for the browser to give the focus back.
+  useLayoutEffect(() => {
     const element = dialog.current;
     element.showModal();
     return () => element.close();
