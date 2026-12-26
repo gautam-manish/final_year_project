@@ -7,7 +7,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog.jsx';
 import { Loaded } from '../components/Loaded.jsx';
 import { NumberPlate } from '../components/NumberPlate.jsx';
 import { PageHeader } from '../components/PageHeader.jsx';
-import { formatDate, formatMoney } from '../format.js';
+import { formatBillAmount, formatDate, formatMoney } from '../format.js';
 import { useLoad } from '../hooks/useLoad.js';
 import { vehicleName } from '../jobs.js';
 
@@ -86,17 +86,17 @@ function BillPaper({ bill, isPaid }) {
             <tr key={index}>
               <td className={cell}>{line.label}</td>
               <td className={`${cell} text-right`}>{line.quantity}</td>
-              <td className={`${cell} text-right max-sm:hidden`}>{formatMoney(line.unitPrice)}</td>
-              <td className={`${cell} text-right`}>{formatMoney(line.amount)}</td>
+              <td className={`${cell} text-right max-sm:hidden`}>{formatBillAmount(line.unitPrice)}</td>
+              <td className={`${cell} text-right`}>{formatBillAmount(line.amount)}</td>
             </tr>
           ))}
         </tbody>
       </table>
 
       <dl className="mt-4 ml-auto grid w-64 grid-cols-2 gap-y-1.5 text-right">
-        {discount > 0 && <><dt className="text-left">Discount</dt><dd>− {formatMoney(discount)}</dd></>}
+        {discount > 0 && <><dt className="text-left">Discount</dt><dd>− {formatBillAmount(discount)}</dd></>}
         <dt className="text-left text-lg font-semibold">Total</dt>
-        <dd className="text-lg font-semibold">{formatMoney(total)}</dd>
+        <dd className="text-lg font-semibold">{formatBillAmount(total)}</dd>
       </dl>
       <p className={`mt-8 ${isPaid ? '' : 'text-amber'}`}>{isPaid ? `Paid on ${formatDate(paidAt)}. Thank you.` : 'Not paid yet.'}</p>
     </article>

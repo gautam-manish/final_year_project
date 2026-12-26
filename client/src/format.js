@@ -45,4 +45,9 @@ export function formatMoney(paisa) {
   return `Rs\u00a0${format.format(paisa / 100)}`;
 }
 
+// On a bill every amount has its paisa, so that the column lines up: "Rs 1,250.00".
+export function formatBillAmount(paisa) {
+  return `Rs\u00a0${rupeesAndPaisa.format(paisa / 100)}`;
+}
+
 export const VEHICLE_TYPES = { BIKE: 'Bike', CAR: 'Car' };
