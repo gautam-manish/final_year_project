@@ -4,7 +4,8 @@ const GARAGE_TIME = { timeZone: 'Asia/Kathmandu' };
 const timeFormat = new Intl.DateTimeFormat('en-GB', { ...GARAGE_TIME, hour: '2-digit', minute: '2-digit' });
 const dayFormat = new Intl.DateTimeFormat('en-GB', { ...GARAGE_TIME, weekday: 'short', day: 'numeric', month: 'short' });
 const dateFormat = new Intl.DateTimeFormat('en-GB', { ...GARAGE_TIME, day: 'numeric', month: 'short', year: 'numeric' });
-const moneyFormat = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2 });
+const wholeRupees = new Intl.NumberFormat('en-IN');
+const rupeesAndPaisa = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2 });
 
 export function formatTime(date) {
   return timeFormat.format(new Date(date));
@@ -37,9 +38,11 @@ export function formatMinutes(minutes) {
   return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
 }
 
+// 125000 becomes "Rs 1,250". Paisa are only shown when there are any.
 export function formatMoney(paisa) {
+  const format = paisa % 100 === 0 ? wholeRupees : rupeesAndPaisa;
   // A no-break space keeps "Rs" and the amount on one line.
-  return `Rs\u00a0${moneyFormat.format(paisa / 100)}`;
+  return `Rs\u00a0${format.format(paisa / 100)}`;
 }
 
 export const VEHICLE_TYPES = { BIKE: 'Bike', CAR: 'Car' };

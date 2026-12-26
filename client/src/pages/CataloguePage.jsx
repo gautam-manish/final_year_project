@@ -36,7 +36,7 @@ export function CataloguePage() {
       title: 'Service',
       cell: (service) => (
         <>
-          <button type="button" className="link font-medium" onClick={() => setEditing(service)}>
+          <button type="button" className="record-link" onClick={() => setEditing(service)}>
             {service.name}
           </button>
           {!service.active && <span className="text-muted"> (not offered)</span>}
