@@ -1,27 +1,37 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { boardHours, positionOn } from '../dayBoard.js';
 import { formatDay, formatTime } from '../format.js';
 import { workOf } from '../jobs.js';
 
 const BARS = {
-  DONE: { look: 'border-line bg-ground text-muted', word: 'done' },
+  DONE: { look: 'border-edge bg-ground text-muted', word: 'done' },
   WORK: { look: 'border-brand bg-brand text-paper', word: 'worked on' },
   FORECAST: { look: 'border-dashed border-brand bg-paper text-ink', word: 'expected' },
   PAUSE: { word: 'paused' },
 };
+
+// The names stay in place while the hours move under them.
+const NAME_CELL = 'sticky left-0 z-10 w-32 shrink-0 bg-paper px-4 md:w-40';
 
 // The working day as lanes: one row for each mechanic, the hours along the top.
 // The server says what each bar is. This component only turns times into positions.
 export function DayBoard({ now, dayStart, dayEnd, mechanics }) {
   const board = boardHours({ now, dayStart, dayEnd, mechanics });
   const isOpen = new Date(now) >= board.start && new Date(now) <= board.end;
+  const nowLine = useRef(null);
+
+  // On a phone the day is wider than the screen. Begin at the present, not at the morning.
+  useEffect(() => {
+    nowLine.current?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, []);
 
   return (
     <section aria-label="The day of each mechanic" className="border-y border-line bg-paper">
       <div className="overflow-x-auto">
         <div className="min-w-[46rem] pr-7">
           <div className="flex text-sm text-muted">
-            <span className="w-40 shrink-0 px-4 py-2">{formatDay(board.start)}</span>
+            <span className={`${NAME_CELL} py-2`}>{formatDay(board.start)}</span>
             <div className="relative flex-1">
               {board.hours.map((hour) => (
                 <span key={hour} className="absolute top-2 -translate-x-1/2" style={{ left: `${positionOn(board, hour)}%` }}>{formatTime(hour)}</span>
@@ -30,7 +40,7 @@ export function DayBoard({ now, dayStart, dayEnd, mechanics }) {
           </div>
           {mechanics.map((mechanic) => (
             <div key={mechanic._id} className="flex border-t border-line">
-              <div className="w-40 shrink-0 px-4 py-3">
+              <div className={`${NAME_CELL} py-3`}>
                 <p className="font-medium">{mechanic.name}</p>
                 <p className="text-sm text-muted">{stateOf(mechanic)}</p>
               </div>
@@ -39,7 +49,7 @@ export function DayBoard({ now, dayStart, dayEnd, mechanics }) {
                   <span key={hour} className="absolute inset-y-0 w-px bg-line" style={{ left: `${positionOn(board, hour)}%` }} />
                 ))}
                 {mechanic.bars.map((bar) => <Bar key={`${bar.job._id} ${bar.kind} ${bar.from}`} bar={bar} board={board} />)}
-                {isOpen && <span className="absolute inset-y-0 w-0.5 bg-ink" style={{ left: `${positionOn(board, now)}%` }} />}
+                {isOpen && <span ref={nowLine} className="absolute inset-y-0 w-0.5 bg-ink" style={{ left: `${positionOn(board, now)}%` }} />}
               </div>
             </div>
           ))}
