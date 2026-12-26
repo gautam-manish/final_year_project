@@ -5,6 +5,7 @@ import { validate } from '../middleware/validate.js';
 import { ACTIVE_STATUSES, Job } from '../models/Job.js';
 import { ROLES, User } from '../models/User.js';
 import { mechanicSchema } from '../schemas/records.js';
+import { inTurn } from '../scheduler/schedulerService.js';
 import { announceChange } from '../services/changes.js';
 import { activeFilter, removeRecord } from '../services/records.js';
 
@@ -16,7 +17,8 @@ async function findMechanic(id) {
   return mechanic;
 }
 
-// A mechanic with a job in hand cannot leave the list of workers.
+// A mechanic with a job in hand cannot leave the list of workers. Call it inside inTurn(), with
+// the save: otherwise the scheduler could give out a job between the check and the save.
 async function refuseWhileWorking(mechanic) {
   if (await Job.exists({ mechanic: mechanic._id, status: { $in: ACTIVE_STATUSES } })) {
     throw conflict('MECHANIC_BUSY', `${mechanic.name} has a job in hand. Finish it first.`);
@@ -46,20 +48,26 @@ mechanicRoutes.post('/', validate(mechanicSchema), async (req, res) => {
 });
 
 mechanicRoutes.put('/:id', validate(mechanicSchema.partial()), async (req, res) => {
-  const mechanic = await findMechanic(req.params.id);
-  if (req.body.onDuty === false || req.body.active === false) await refuseWhileWorking(mechanic);
-  await mechanic.set(await withPasswordHash(req.body)).save();
+  const fields = await withPasswordHash(req.body);
+  const leaves = fields.onDuty === false || fields.active === false;
+  const mechanic = await inTurn(async () => {
+    const found = await findMechanic(req.params.id);
+    if (leaves) await refuseWhileWorking(found);
+    return found.set(fields).save();
+  });
   await announceChange('mechanic');
   res.json(mechanic);
 });
 
 mechanicRoutes.delete('/:id', async (req, res) => {
-  const mechanic = await findMechanic(req.params.id);
-  await refuseWhileWorking(mechanic);
-  const inUse = await Job.exists({
-    $or: [{ mechanic: mechanic._id }, { 'history.by': mechanic._id }],
+  const result = await inTurn(async () => {
+    const mechanic = await findMechanic(req.params.id);
+    await refuseWhileWorking(mechanic);
+    const inUse = await Job.exists({
+      $or: [{ mechanic: mechanic._id }, { 'history.by': mechanic._id }],
+    });
+    return removeRecord(mechanic, inUse);
   });
-  const result = await removeRecord(mechanic, inUse);
   await announceChange('mechanic');
   res.json(result);
 });

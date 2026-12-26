@@ -147,12 +147,16 @@ function canBeAsked(mechanic, now) {
 
 // ---- 4. When everything will be ready
 
+// The work done on a job up to now, without its pauses.
+export function workedSoFar(job, now) {
+  const runningFor = job.status === 'IN_PROGRESS' ? now - job.resumedAt : 0;
+  return job.workedMinutes + runningFor;
+}
+
 // The work a job still needs. A job past its estimate is not finished yet, so it counts as
 // needing a few more minutes.
 export function remainingMinutes(job, now, settings) {
-  const runningFor = job.status === 'IN_PROGRESS' ? now - job.resumedAt : 0;
-  const worked = job.workedMinutes + runningFor;
-  return Math.max(job.estimate - worked, settings.overrunFloor);
+  return Math.max(job.estimate - workedSoFar(job, now), settings.overrunFloor);
 }
 
 // Minutes until the mechanic has finished the current job and any paused job behind it.
