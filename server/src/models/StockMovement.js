@@ -16,3 +16,8 @@ const stockMovementSchema = new mongoose.Schema(
 );
 
 export const StockMovement = mongoose.model('StockMovement', stockMovementSchema);
+
+// Writes one history line, inside the transaction that changes the stock.
+export async function recordMovement(movement, session) {
+  await StockMovement.create([movement], { session });
+}

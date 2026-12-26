@@ -5,15 +5,9 @@ import { Customer } from '../models/Customer.js';
 import { Job } from '../models/Job.js';
 import { Vehicle } from '../models/Vehicle.js';
 import { vehicleSchema } from '../schemas/records.js';
-import { activeFilter, escapeRegex, removeRecord } from '../services/records.js';
+import { activeFilter, registrationPattern, removeRecord } from '../services/records.js';
 
 export const vehicleRoutes = Router();
-
-// Matches a registration number however the spaces were typed: "ba2pa" finds "BA 2 PA 4561".
-function registrationPattern(search) {
-  const characters = [...String(search).replace(/\s+/g, '')];
-  return new RegExp(characters.map(escapeRegex).join('\\s*'), 'i');
-}
 
 async function requireCustomer(customerId) {
   if (customerId && !(await Customer.exists({ _id: customerId }))) {

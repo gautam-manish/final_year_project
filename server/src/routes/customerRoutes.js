@@ -5,24 +5,38 @@ import { Customer } from '../models/Customer.js';
 import { Job } from '../models/Job.js';
 import { Vehicle } from '../models/Vehicle.js';
 import { customerSchema } from '../schemas/records.js';
-import { activeFilter, escapeRegex, removeRecord } from '../services/records.js';
+import {
+  activeFilter,
+  escapeRegex,
+  registrationPattern,
+  removeRecord,
+} from '../services/records.js';
 
 export const customerRoutes = Router();
 
-// ?search= matches the name or the phone number.
+const VEHICLE_FIELDS = 'customer registrationNo type make model active';
+
+// ?search= matches the name, the phone number or a number plate.
+async function searchFilter(search) {
+  const text = String(search).trim();
+  const pattern = new RegExp(escapeRegex(text), 'i');
+  const plates = await Vehicle.find({ registrationNo: registrationPattern(text) });
+  const owners = plates.map((vehicle) => vehicle.customer);
+  return [{ name: pattern }, { phone: pattern }, { _id: { $in: owners } }];
+}
+
 customerRoutes.get('/', async (req, res) => {
   const filter = activeFilter(req.query);
-  if (req.query.search) {
-    const pattern = new RegExp(escapeRegex(String(req.query.search).trim()), 'i');
-    filter.$or = [{ name: pattern }, { phone: pattern }];
-  }
-  res.json({ items: await Customer.find(filter).sort({ name: 1 }) });
+  if (req.query.search) filter.$or = await searchFilter(req.query.search);
+  const items = await Customer.find(filter)
+    .sort({ name: 1 })
+    .populate({ path: 'vehicles', select: VEHICLE_FIELDS, match: activeFilter(req.query) });
+  res.json({ items });
 });
 
 customerRoutes.get('/:id', async (req, res) => {
   const customer = await findOrFail(Customer, req.params.id, 'Customer');
-  const vehicles = await Vehicle.find({ customer: customer._id }).sort({ registrationNo: 1 });
-  res.json({ ...customer.toJSON(), vehicles });
+  res.json(await customer.populate({ path: 'vehicles', select: VEHICLE_FIELDS }));
 });
 
 customerRoutes.post('/', validate(customerSchema), async (req, res) => {

@@ -50,6 +50,8 @@ describe('records', () => {
     expect((await manager.get('/api/customers?search=hari')).body.items).toHaveLength(1);
     expect((await manager.get('/api/customers?search=984100')).body.items).toHaveLength(1);
     expect((await manager.get('/api/customers?search=.*')).body.items).toHaveLength(0);
+    const byPlate = await manager.get('/api/customers?search=ba 12 cha');
+    expect(byPlate.body.items[0].vehicles).toHaveLength(2);
     const found = await manager.get('/api/vehicles?search=ba2pa');
     expect(found.body.items.map((v) => v.registrationNo)).toEqual(['BA 2 PA 4561']);
     expect(found.body.items[0].customer.name).toBe('Hari Thapa');
@@ -79,9 +81,18 @@ describe('records', () => {
   });
 
   it('will not switch off a part that a service uses', async () => {
-    const response = await manager.delete(`/api/parts/${garage.patch.id}`);
-    expect(response.status).toBe(409);
-    expect(response.body.error.code).toBe('IN_USE');
+    const address = `/api/parts/${garage.patch.id}`;
+    for (const request of [manager.delete(address), manager.put(address).send({ active: false })]) {
+      const response = await request;
+      expect(response.status).toBe(409);
+      expect(response.body.error.code).toBe('IN_USE');
+    }
+  });
+
+  it('answers 4xx, not 500, when the request itself is wrong', async () => {
+    const large = await manager.post('/api/customers').send({ name: 'a'.repeat(200000) });
+    expect(large.status).toBe(413);
+    expect((await manager.get('/api/customers/%E0%A4%A')).status).toBe(400);
   });
 
   it('adds stock and records the movement', async () => {

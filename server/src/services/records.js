@@ -10,6 +10,12 @@ export function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+// Matches a registration number however the spaces were typed: "ba2pa" finds "BA 2 PA 4561".
+export function registrationPattern(search) {
+  const characters = [...String(search).replace(/\s+/g, '')];
+  return new RegExp(characters.map(escapeRegex).join('\\s*'), 'i');
+}
+
 // Deletes a record nothing refers to; one that is in use is only switched off,
 // so old jobs and bills can still show it.
 export async function removeRecord(document, inUse) {

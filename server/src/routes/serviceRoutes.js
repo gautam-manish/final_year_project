@@ -9,11 +9,9 @@ import { activeFilter, removeRecord } from '../services/records.js';
 
 export const serviceRoutes = Router();
 
-// Every part of a service must exist, be in use and be listed only once.
+// Every part of a service must exist and be in use.
 async function checkParts(parts) {
-  if (!parts) return;
-  const ids = [...new Set(parts.map((line) => line.part))];
-  if (ids.length !== parts.length) throw invalidField('parts', 'Each part can be listed once.');
+  const ids = parts.map((line) => line.part);
   const found = await Part.countDocuments({ _id: { $in: ids }, active: true });
   if (found !== ids.length) throw invalidField('parts', 'Choose parts from the list.');
 }
@@ -39,7 +37,8 @@ serviceRoutes.post('/', validate(serviceSchema), async (req, res) => {
 
 serviceRoutes.put('/:id', validate(serviceSchema.partial()), async (req, res) => {
   const service = await findOrFail(Service, req.params.id, 'Service');
-  await checkParts(req.body.parts);
+  // Also when it is switched on again: one of its parts may have been switched off since.
+  if (req.body.parts || req.body.active) await checkParts(req.body.parts ?? service.parts);
   res.json(await service.set(req.body).save());
 });
 

@@ -10,7 +10,13 @@ services:
       - "127.0.0.1:27018:27018"
     volumes:
       - mongo-data:/data/db
-    mem_limit: 512m
+    # 512 MB was not enough: MongoDB, its file cache and the health check's shell together
+    # reached it and the container was killed.
+    mem_limit: 1g
+    # The default of 1024 open files is too low: MongoDB keeps a file per collection and index,
+    # and it stops with "Too many open files" when they run out.
+    ulimits:
+      nofile: 65536
     healthcheck:
       test: >
         mongosh --port 27018 --quiet --eval
