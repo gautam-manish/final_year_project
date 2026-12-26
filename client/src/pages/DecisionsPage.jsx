@@ -52,7 +52,7 @@ function Decision({ decision: { at, mechanic, chosenJob, reason, candidates } })
   );
 }
 
-// The jobs that were compared, best first.
+// The jobs that were compared, best first. The chosen one is green and has the darkest bar.
 function Candidates({ candidates, chosenJob }) {
   const highest = Math.max(...candidates.map((candidate) => candidate.score));
   return (
@@ -71,7 +71,7 @@ function Candidates({ candidates, chosenJob }) {
           const chosen = job._id === chosenJob._id;
           return (
             <tr key={job._id} className={chosen ? 'font-medium text-brand' : ''}>
-              <td className="py-0.5"><JobLink job={job} />{chosen && ' chosen'}</td>
+              <td className="py-0.5"><JobLink job={job} /> {workOf(job)}</td>
               <td className="py-0.5 text-right">{formatMinutes(waited)}</td>
               <td className="py-0.5 text-right">{formatMinutes(estimate)}</td>
               <td className="py-0.5 text-right">{score.toFixed(2)}</td>

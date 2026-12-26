@@ -55,8 +55,8 @@ function Queue({ waiting, blocked, ...day }) {
       />
       {waiting.length > 1 && (
         <p className="mt-2 text-sm text-muted">
-          The score is the one of this minute. The order is the one expected when a mechanic is free: until then, short
-          jobs gain faster.
+          Scores are those of this minute. The order is the one expected when a mechanic gets free. By then, short jobs
+          have gained more.
         </p>
       )}
 

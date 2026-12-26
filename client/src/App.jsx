@@ -3,9 +3,12 @@ import { Loaded } from './components/Loaded.jsx';
 import { useAuth } from './layout/auth.jsx';
 import { ManagerLayout } from './layout/ManagerLayout.jsx';
 import { MechanicLayout } from './layout/MechanicLayout.jsx';
+import { BillPage } from './pages/BillPage.jsx';
 import { CataloguePage } from './pages/CataloguePage.jsx';
+import { ComparisonPage } from './pages/ComparisonPage.jsx';
 import { CustomerPage } from './pages/CustomerPage.jsx';
 import { CustomersPage } from './pages/CustomersPage.jsx';
+import { DashboardPage } from './pages/DashboardPage.jsx';
 import { DecisionsPage } from './pages/DecisionsPage.jsx';
 import { JobPage } from './pages/JobPage.jsx';
 import { JobsPage } from './pages/JobsPage.jsx';
@@ -43,6 +46,9 @@ function ManagerPages() {
         <Route path="/parts/:id" element={<PartPage />} />
         <Route path="/catalogue" element={<CataloguePage />} />
         <Route path="/mechanics" element={<MechanicsPage />} />
+        <Route path="/bills/:id" element={<BillPage />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/comparison" element={<ComparisonPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

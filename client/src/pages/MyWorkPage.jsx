@@ -36,7 +36,7 @@ function MyWork({ work: { current, paused, next, prompt }, reload }) {
 
   async function finish(details) {
     await api.post(`/jobs/${current._id}/${current.type === 'DIAGNOSIS' ? 'diagnosis' : 'done'}`, details);
-    toast.success('Finished');
+    toast.success(`${current.jobNumber} finished`);
     setFinishing(false);
     await reload();
   }
