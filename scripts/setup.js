@@ -4,7 +4,8 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 for (const folder of ['server', 'client']) {
-  execSync('npm install', { cwd: folder, stdio: 'inherit' });
+  // ci installs exactly what the lock file says and never changes that file.
+  execSync('npm ci', { cwd: folder, stdio: 'inherit' });
 }
 
 if (!existsSync('server/.env')) {
