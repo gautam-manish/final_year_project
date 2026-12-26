@@ -18,7 +18,7 @@ For reference:
 
 - [Decisions](decisions.md): where the project differs from the specification, and why
 - [Ideas not built](ideas.md)
-- [Testing](testing.md): what was tried by hand, and the failures that were found
+- [Testing](testing.md): what was tried in the running app, and the failures that were found
 - [Project specification](spec.md): the original brief
 
 ## Related files

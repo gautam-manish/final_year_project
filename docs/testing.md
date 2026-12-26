@@ -1,18 +1,18 @@
 # Testing
 
-The automated tests check the rules one by one (`npm test`). This page records the other half: a
-second person cloned the project from GitHub into an empty folder and used it the way a garage
-worker and an examiner would.
+The automated tests check the rules one by one (`npm test`). This page records the other half: the
+project was cloned from GitHub into an empty folder and used the way a garage worker and an
+examiner would.
 
 ## How it was tested
 
 - On Linux with Node 25.2.1 and Chrome. Windows and macOS were not tried.
 - With the ports 4050 and 5150 and the database `garageflow_tester1` instead of the usual ones.
 - The database container was already running, so `docker compose up` and `stop` were not run.
-- By hand in a browser with two roles side by side, and with scripts that click through the real
-  pages in a headless Chrome.
+- In a browser with two roles side by side, one step at a time, and with scripts that click through
+  the real pages in a headless Chrome.
 - On 26 December 2026 (project dates), up to commit `4870ebf`; the later fixes
-  were tried on their own commits.
+  were tried on their own commits. The code in `main` at `bb3ba35` is the same as on the last of them.
 
 ## Test cases
 
@@ -43,11 +43,15 @@ worker and an examiner would.
 | 23 | Full day | Jobs arrive on top of the demo and are worked until every one is billed | Pass: 27 finished that day, none left open |
 | 24 | Numbers on screen | Scores, ready times, bill totals, stock and dashboard against the database | Pass |
 | 25 | Printing a bill | The page printed to a PDF by Chrome | Pass: only the bill |
+| 26 | Started twice | `npm run dev` while it is already running, tried again at `bb3ba35` | Pass: the server says port 4050 is in use, Vite says another dev process is running (with a long trace of its own) |
 
 In case 23 the arrivals were registered through the server's addresses; everything else was done
 on the pages.
 
 ## Failures that were found
+
+Ten failures were found this way: four in the first round, on the server (1 to 4), five in the
+second, on the pages (5 to 9), and one more in the fix for the ninth, before it was merged (10).
 
 Each fixed one was tried again with the same steps. Where a picture has two parts, the first one
 (left, or top) is before the fix and the second one after it.
