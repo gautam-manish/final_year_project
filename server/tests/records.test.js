@@ -58,15 +58,25 @@ describe('records', () => {
   });
 
   it('refuses the same registration number twice, however it is spaced', async () => {
-    const response = await manager.post('/api/vehicles').send({
-      customer: garage.customer.id,
-      type: 'BIKE',
-      registrationNo: 'ba 2  pa 4561',
-      make: 'Honda',
-      model: 'Shine',
-    });
-    expect(response.status).toBe(409);
-    expect(response.body.error.fields.registrationNo).toBeDefined();
+    const customer = garage.customer.id;
+    const vehicle = { customer, type: 'BIKE', make: 'Honda', model: 'Shine' };
+    const address = `/api/vehicles/${garage.car.id}`;
+    for (const registrationNo of ['ba 2  pa 4561', 'BA2PA4561', 'BA-2-PA-4561']) {
+      const added = await manager.post('/api/vehicles').send({ ...vehicle, registrationNo });
+      const changed = await manager.put(address).send({ registrationNo });
+      for (const response of [added, changed]) {
+        expect(response.status).toBe(409);
+        expect(response.body.error.fields.registrationNo).toContain('BA 2 PA 4561');
+      }
+    }
+    // Its own number, and a number that only begins the same, are fine.
+    const own = await manager.put(address).send({ registrationNo: 'BA12CHA 3456' });
+    expect(own.status).toBe(200);
+    const other = { ...vehicle, registrationNo: 'BA 2 PA 456' };
+    const added = await manager.post('/api/vehicles').send(other);
+    expect(added.status).toBe(201);
+    await manager.delete(`/api/vehicles/${added.body._id}`);
+    await manager.put(address).send({ registrationNo: 'BA 12 CHA 3456' });
   });
 
   it('switches off a record in use and deletes one that is not', async () => {
@@ -93,6 +103,20 @@ describe('records', () => {
     const large = await manager.post('/api/customers').send({ name: 'a'.repeat(200000) });
     expect(large.status).toBe(413);
     expect((await manager.get('/api/customers/%E0%A4%A')).status).toBe(400);
+  });
+
+  it('refuses impossible numbers', async () => {
+    const service = `/api/services/${garage.puncture.id}`;
+    for (const [address, field] of [
+      [service, 'estimateMinutes'],
+      [service, 'labourPrice'],
+      [`/api/parts/${garage.patch.id}`, 'reorderLevel'],
+      ['/api/settings', 'diagnosisMinutes'],
+    ]) {
+      const response = await manager.put(address).send({ [field]: 2000000000 });
+      expect(response.status).toBe(400);
+      expect(response.body.error.fields[field]).toMatch(/^Enter /);
+    }
   });
 
   it('adds stock and records the movement', async () => {

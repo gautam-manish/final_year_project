@@ -44,16 +44,16 @@ export async function createBill(jobId, discount) {
   const job = await loadJob(jobId);
   const rootJob = job.parentJob ?? job._id;
   const lines = (await finishedJobsOfVisit(rootJob)).flatMap(linesOfJob);
-  if (await Bill.exists({ rootJob })) {
-    throw conflict('ALREADY_BILLED', 'This job already has a bill.');
-  }
-
   const subtotal = lines.reduce((total, each) => total + each.amount, 0);
   if (discount > subtotal) {
     throw invalidField('discount', 'The discount is more than the bill.');
   }
 
   return inTransaction(async (session) => {
+    // Checked inside, so the second of two requests at the same moment sees the first bill.
+    if (await Bill.exists({ rootJob }).session(session)) {
+      throw conflict('ALREADY_BILLED', 'This job already has a bill.');
+    }
     const billNumber = `B-${await nextNumber('bill', session)}`;
     const total = subtotal - discount;
     const fields = { billNumber, rootJob, customer: job.customer, lines, discount, total };

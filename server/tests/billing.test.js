@@ -71,8 +71,12 @@ describe('bills', () => {
     const tooMuch = await manager.post('/api/bills').send({ job: repair.id, discount: 99999999 });
     expect(tooMuch.body.error.fields.discount).toBeDefined();
 
-    const bill = await manager.post('/api/bills').send({ job: repair.id, discount: 5000 });
-    expect(bill.status).toBe(201);
+    // Pressed twice at the same moment.
+    const press = () => manager.post('/api/bills').send({ job: repair.id, discount: 5000 });
+    const answers = await Promise.all([press(), press()]);
+    const bill = answers.find((each) => each.status === 201);
+    const refused = answers.find((each) => each.status !== 201);
+    expect(refused.body.error.code).toBe('ALREADY_BILLED');
     expect(bill.body.lines.map((line) => [line.label, line.amount])).toEqual([
       ['Diagnosis', 30000],
       ['Repair labour', 300000],
