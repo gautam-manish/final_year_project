@@ -16,12 +16,12 @@ export function BarChart({ title, unit, rows }) {
           >
             <span className={highlighted ? 'font-medium' : 'text-muted'}>{name}</span>
             <span className="flex items-center gap-2 border-l border-edge">
-              {/* The number needs room after the longest bar. */}
+              {/* 3rem stay free, so the number has room after the longest bar too. */}
               <span
                 className={`h-4 rounded-r ${highlighted ? 'bg-brand' : 'bg-edge/60'}`}
-                style={{ width: `${(value / longest) * 85}%` }}
+                style={{ width: `calc((100% - 3rem) * ${value / longest})` }}
               />
-              <span className={highlighted ? 'font-medium' : ''}>{value}</span>
+              <span className={`whitespace-nowrap ${highlighted ? 'font-medium' : ''}`}>{value}</span>
             </span>
           </li>
         ))}
