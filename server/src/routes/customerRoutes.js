@@ -16,18 +16,18 @@ export const customerRoutes = Router();
 
 const VEHICLE_FIELDS = 'customer registrationNo type make model active';
 
-// ?search= matches the name, the phone number or a number plate.
-async function searchFilter(search) {
+// The conditions of ?search=, of which one must be true: it matches the name, the phone number or a number plate.
+async function searchConditions(search) {
   const text = String(search).trim();
   const pattern = new RegExp(escapeRegex(text), 'i');
-  const plates = await Vehicle.find({ registrationNo: registrationPattern(text) });
-  const owners = plates.map((vehicle) => vehicle.customer);
+  const vehicles = await Vehicle.find({ registrationNo: registrationPattern(text) });
+  const owners = vehicles.map((vehicle) => vehicle.customer);
   return [{ name: pattern }, { phone: pattern }, { _id: { $in: owners } }];
 }
 
 customerRoutes.get('/', async (req, res) => {
   const filter = activeFilter(req.query);
-  if (req.query.search) filter.$or = await searchFilter(req.query.search);
+  if (req.query.search) filter.$or = await searchConditions(req.query.search);
   const items = await Customer.find(filter)
     .sort({ name: 1 })
     .populate({ path: 'vehicles', select: VEHICLE_FIELDS, match: activeFilter(req.query) });

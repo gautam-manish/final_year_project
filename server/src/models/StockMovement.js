@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-export const MOVEMENT_TYPES = ['STOCK_IN', 'RESERVE', 'RELEASE', 'CONSUME'];
+const MOVEMENT_TYPES = ['STOCK_IN', 'RESERVE', 'RELEASE', 'CONSUME'];
 
 // The history of a part. The sign of `change` says which way the count went:
 // STOCK_IN +n (shelf), RESERVE -n (free), RELEASE +n (free), CONSUME -n (shelf).

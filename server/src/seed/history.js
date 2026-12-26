@@ -22,7 +22,8 @@ export function pastWorkingDays(count, now) {
   return days;
 }
 
-export const nepalTime = (day, clock) => new Date(`${day}T${clock}:00+05:45`);
+// The date of a clock time in Nepal, such as dateInNepal('2026-03-01', '09:10').
+export const dateInNepal = (day, clock) => new Date(`${day}T${clock}:00+05:45`);
 
 // The promise the customer was given, which the dashboard compares with what happened.
 async function recordQuote(jobId, finishedAt, minutesEarly) {
@@ -39,7 +40,7 @@ async function makeBill(jobId, time, { paid = true } = {}) {
 
 async function finishedVisit(day, row, users) {
   const [, plate, services, arrived, started, finished, name, minutesEarly] = row;
-  const at = (clock) => nepalTime(day, clock);
+  const at = (clock) => dateInNepal(day, clock);
   const mechanicId = users[name]._id;
 
   const job = await register(plate, { services }, users.manager._id, at(arrived));
@@ -51,7 +52,7 @@ async function finishedVisit(day, row, users) {
 
 async function diagnosisAndRepair(day, users) {
   const { plate, problem, times, repair: work, result, part } = PAST_REPAIR;
-  const at = (clock) => nepalTime(day, clock);
+  const at = (clock) => dateInNepal(day, clock);
   const mechanicId = users[PAST_REPAIR.mechanic]._id;
   const managerId = users.manager._id;
 
