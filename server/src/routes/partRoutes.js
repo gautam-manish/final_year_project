@@ -14,7 +14,13 @@ import { stockIn } from '../services/stock.js';
 export const partRoutes = Router();
 const managerOnly = requireRole(ROLES.MANAGER);
 
-async function refuseWhileInService(part) {
+async function refuseWhileNeeded(part) {
+  // A reserved part always belongs to such a job, so this covers reservations too.
+  const unfinished = { $nin: ['DONE', 'CANCELLED'] };
+  if (await Job.exists({ 'parts.part': part._id, status: unfinished })) {
+    const message = 'A job that is not finished needs this part. Finish or cancel that job first.';
+    throw conflict('IN_USE', message);
+  }
   if (await Service.exists({ 'parts.part': part._id, active: true })) {
     throw conflict('IN_USE', 'A service uses this part. Change the service first.');
   }
@@ -39,13 +45,13 @@ partRoutes.post('/', managerOnly, validate(partSchema), async (req, res) => {
 
 partRoutes.put('/:id', managerOnly, validate(partSchema.partial()), async (req, res) => {
   const part = await findOrFail(Part, req.params.id, 'Part');
-  if (req.body.active === false) await refuseWhileInService(part);
+  if (req.body.active === false) await refuseWhileNeeded(part);
   res.json(await part.set(req.body).save());
 });
 
 partRoutes.delete('/:id', managerOnly, async (req, res) => {
   const part = await findOrFail(Part, req.params.id, 'Part');
-  await refuseWhileInService(part);
+  await refuseWhileNeeded(part);
   const inUse =
     (await Job.exists({ 'parts.part': part._id })) ||
     (await StockMovement.exists({ part: part._id })) ||

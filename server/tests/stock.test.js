@@ -108,6 +108,38 @@ describe('release and retry', () => {
   });
 });
 
+describe('removing a part', () => {
+  const remove = () => manager.delete(`/api/parts/${garage.clutch.id}`);
+
+  it('is refused while a job that is not finished needs it', async () => {
+    const reserved = (await registerClutch()).body;
+    const waiting = (await registerClutch()).body;
+    expect([reserved.status, waiting.status]).toEqual(['READY', 'WAITING_PARTS']);
+    await manager.delete(`/api/services/${garage.clutchRepair.id}`);
+
+    // Cancelling the first job gives its part to the second one.
+    for (const job of [reserved, waiting]) {
+      const switchedOff = await manager
+        .put(`/api/parts/${garage.clutch.id}`)
+        .send({ active: false });
+      for (const response of [await remove(), switchedOff]) {
+        expect(response.status).toBe(409);
+        expect(response.body.error.message).toMatch(/^A job that is not finished needs this part/);
+      }
+      await manager.post(`/api/jobs/${job._id}/cancel`);
+    }
+    expect((await remove()).body).toEqual({ deactivated: true });
+  });
+
+  it('is refused for a waiting job that has nothing reserved', async () => {
+    await Part.updateOne({ _id: garage.clutch._id }, { onHand: 0 });
+    await registerClutch();
+    await manager.delete(`/api/services/${garage.clutchRepair.id}`);
+    expect(await clutchPlate()).toMatchObject({ reserved: 0 });
+    expect((await remove()).status).toBe(409);
+  });
+});
+
 describe('used parts', () => {
   async function startedPuncture() {
     const job = await manager
