@@ -32,6 +32,9 @@ npm run dev
 
 `npm test` runs the tests. `npm run seed -- --reset` deletes the data and loads the demo again.
 
+`npm run demo -- --reset` deletes the data and makes a busy day, to show live how a long repair
+pauses for a quick job. It prints the steps ([how it works](docs/live-scheduler.md)).
+
 | Demo sign-in | Email | Password |
 |---|---|---|
 | Manager | manager@garageflow.test | manager-demo-2026 |
