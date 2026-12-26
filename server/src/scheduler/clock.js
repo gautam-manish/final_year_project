@@ -12,7 +12,7 @@ const MS_PER_MINUTE = 60 * 1000;
 const MINUTES_PER_DAY = 24 * 60;
 
 // Day 0 (1 January 1970) was a Thursday, so the list starts there.
-const DAY_NAMES = ['Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday'];
+export const DAY_NAMES = ['Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday'];
 
 // Working minutes from minute 0 until this date, rounded down to a whole minute.
 export function toWorkingMinutes(date, settings) {

@@ -5,7 +5,7 @@ import { createBill, payBill } from '../services/billing.js';
 import { cancelJob } from '../services/jobs.js';
 import { moveJob } from '../services/jobStatus.js';
 import { completeJob, submitDiagnosis } from '../services/jobWork.js';
-import { toWorkingMinutes } from '../scheduler/clock.js';
+import { minutesBetween } from '../scheduler/clock.js';
 import { getSettings } from '../services/settings.js';
 import { begin, handOver, pretendItIs, register } from './jobSteps.js';
 
@@ -15,8 +15,7 @@ async function pause(jobId, time) {
   const job = await Job.findById(jobId);
   moveJob(job, 'PAUSED', { at: pretendItIs(time) });
   job.pausedAt = time;
-  job.workedMinutes =
-    toWorkingMinutes(time, settings) - toWorkingMinutes(job.lastResumedAt, settings);
+  job.workedMinutes = minutesBetween(job.lastResumedAt, time, settings);
   await job.save();
 }
 

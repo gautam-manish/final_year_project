@@ -2,7 +2,7 @@
 import { Bill } from '../models/Bill.js';
 import { Job } from '../models/Job.js';
 import { Part } from '../models/Part.js';
-import { toWorkingMinutes } from '../scheduler/clock.js';
+import { minutesBetween } from '../scheduler/clock.js';
 import { getSettings } from './settings.js';
 
 const FINISHED_SHOWN = 10;
@@ -19,8 +19,8 @@ function startOfToday(now) {
 async function averageWait(today, settings) {
   const jobs = await Job.find({ startedAt: { $gte: today }, type: { $ne: 'REPAIR' } });
   if (jobs.length === 0) return null;
-  const minutes = (date) => toWorkingMinutes(date, settings);
-  const total = jobs.reduce((sum, job) => sum + minutes(job.startedAt) - minutes(job.arrivedAt), 0);
+  const waitOf = (job) => minutesBetween(job.arrivedAt, job.startedAt, settings);
+  const total = jobs.reduce((sum, job) => sum + waitOf(job), 0);
   return Math.round(total / jobs.length);
 }
 
