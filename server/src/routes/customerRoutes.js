@@ -16,7 +16,7 @@ export const customerRoutes = Router();
 
 const VEHICLE_FIELDS = 'customer registrationNo type make model active';
 
-// The conditions of ?search=, of which one must be true: it matches the name, the phone number or a number plate.
+// ?search= finds a customer when one of these is true: the name, the phone or a plate matches.
 async function searchConditions(search) {
   const text = String(search).trim();
   const pattern = new RegExp(escapeRegex(text), 'i');
