@@ -30,12 +30,22 @@ checks again, and its messages appear beside the same fields.
 | `Table`, `Facts`, `PageHeader`, `SearchBox` | Office pages |
 | `Loaded` | Loading and error states. The empty state belongs to `Table` |
 | `Dialog`, `ConfirmDialog` | The browser's own `<dialog>`: it keeps the keyboard inside and closes with Escape |
-| `NumberPlate`, `StatusMark`, `StockLevel` | A registration number, a status, a stock level |
+| `NumberPlate`, `StatusMark`, `StockLevel`, `JobLink` | A registration number, a status, a stock level, a job number |
+| `DayBoard` | The working day as lanes, one row for each mechanic |
+| `BarChart` | Lying bars for the comparison, plain HTML |
 
 ## The pages
 
 | Page | What it shows |
 |---|---|
+| Queue | The day board, the waiting jobs in expected order, the jobs on hold. Asks again every 10 seconds |
+| Why this order? | The formula, and the latest decisions with every job that was compared |
+| New job | Vehicle, work, deadline, and beside them the ready range before anything is saved |
+| All jobs, one job | Search and status filter; facts, parts, history and the buttons that fit the status |
+| Bills, one bill | Who still has to pay; a sheet to print, with "Mark as paid" |
+| Dashboard | Jobs done, average wait, told and real ready times, parts to buy |
+| Algorithm comparison | The four algorithms as a table, as bars and as a CSV file |
+| My work (mechanic) | The current job, a paused job, the next one; Start, Done, Resume, the diagnosis form and the question to pause |
 | Customers | Search by name, phone or plate; one customer with their vehicles |
 | Parts | Stock, reserved, free to use, warning level; one part with stock-in and its movements |
 | Catalogue | Services with time, skills, parts and labour price |
@@ -44,6 +54,25 @@ checks again, and its messages appear beside the same fields.
 
 `App.jsx` gives each role its own pages. This is only for comfort: the server checks the role
 again on every request.
+
+## How the day board works
+
+The server sends each mechanic's bars: `{ job, kind, from, to }`. The page has no scheduling logic.
+`dayBoard.js` only turns a time into a place:
+
+```
+place in percent = (time - start of the board) / (length of the board) × 100
+```
+
+A bar from 10:00 to 11:00 on a board from 09:00 to 18:00 begins at 11.1% and is 11.1% wide. Solid
+bars are work already done, dashed bars are expected, and the thin amber band is a pause. If the
+garage is open for more than 10 hours, the board shows only the hours around the bars.
+
+## The bars of the comparison
+
+Each small chart shows one measure. The longest bar takes 85% of the width, the others are in
+proportion, and all start at zero. Every bar has its number beside it, so nothing must be guessed.
+Our own algorithm is green, also where it does worse than the others.
 
 ## The look
 
@@ -65,4 +94,6 @@ The idea is the job board of a good garage: ruled lines, plain paper and number 
 - `client/src/App.jsx`: the addresses; `client/src/layout/`: menu, sign-in state
 - `client/src/api/client.js`, `client/src/hooks/`: data and forms
 - `client/src/pages/`, `client/src/forms/`, `client/src/components/`
+- `client/src/format.js`, `jobs.js`: dates, money and jobs in words
+- `client/src/dayBoard.js`, `comparison.js`: the arithmetic of the day board, the measures and the CSV file
 - [The server](server.md) lists every address the pages use
