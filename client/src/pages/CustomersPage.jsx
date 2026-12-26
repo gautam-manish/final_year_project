@@ -13,7 +13,7 @@ import { CustomerForm } from '../forms/CustomerForm.jsx';
 import { useLoad } from '../hooks/useLoad.js';
 
 const COLUMNS = [
-  { title: 'Name', cell: (customer) => <Link to={`/customers/${customer._id}`} className="link font-medium">{customer.name}</Link> },
+  { title: 'Name', cell: (customer) => <Link to={`/customers/${customer._id}`} className="record-link">{customer.name}</Link> },
   { title: 'Phone', cell: (customer) => customer.phone },
   { title: 'Address', office: true, cell: (customer) => customer.address },
   { title: 'Vehicles', cell: (customer) => <PlateList vehicles={customer.vehicles} /> },

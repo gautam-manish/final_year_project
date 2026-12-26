@@ -38,7 +38,7 @@ export function MechanicsPage() {
     {
       title: 'Name',
       cell: (mechanic) => (
-        <button type="button" className="link font-medium" onClick={() => setEditing(mechanic)}>
+        <button type="button" className="record-link" onClick={() => setEditing(mechanic)}>
           {mechanic.name}
         </button>
       ),

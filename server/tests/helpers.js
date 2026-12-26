@@ -4,10 +4,12 @@ import request from 'supertest';
 import { app } from '../src/app.js';
 import { buildIndexes, connectDatabase } from '../src/db.js';
 import { Customer } from '../src/models/Customer.js';
+import { Job } from '../src/models/Job.js';
 import { Part } from '../src/models/Part.js';
 import { Service } from '../src/models/Service.js';
 import { User } from '../src/models/User.js';
 import { Vehicle } from '../src/models/Vehicle.js';
+import { moveJob } from '../src/services/jobStatus.js';
 
 export const PASSWORD = 'test-password';
 
@@ -59,4 +61,12 @@ export async function createGarage() {
   const clutchRepair = await service('Clutch repair', 'CAR', 180, 'engine', clutch);
 
   return { manager, ramesh, sita, customer, bike, car, patch, clutch, puncture, clutchRepair };
+}
+
+// Stands in for the scheduler: gives a READY job to a mechanic.
+export async function assign(jobId, mechanic) {
+  const job = await Job.findById(jobId);
+  job.mechanic = mechanic._id;
+  moveJob(job, 'ASSIGNED', { at: new Date() });
+  await job.save();
 }

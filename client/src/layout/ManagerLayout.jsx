@@ -19,6 +19,7 @@ export function ManagerLayout() {
 
   return (
     <div className="min-h-dvh lg:flex print:block">
+      <a href="#page" className="absolute -top-20 left-2 z-20 rounded bg-brand px-3 py-2 text-paper focus:top-2">Skip the menu</a>
       <aside className="shrink-0 border-line bg-paper max-lg:border-b lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-56 lg:flex-col lg:overflow-y-auto lg:border-r print:hidden">
         <div className="flex h-14 items-center justify-between px-5 lg:h-16">
           <span className="font-condensed text-xl font-semibold text-brand">GarageFlow</span>
@@ -48,7 +49,7 @@ export function ManagerLayout() {
           </div>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 px-4 py-6 lg:px-8 lg:py-7 print:p-0">
+      <main id="page" tabIndex={-1} className="min-w-0 outline-none flex-1 px-4 py-6 lg:px-8 lg:py-7 print:p-0">
         <div className="mx-auto max-w-6xl"><Outlet /></div>
       </main>
     </div>
