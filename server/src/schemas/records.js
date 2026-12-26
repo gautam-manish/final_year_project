@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { VEHICLE_TYPES } from '../models/Vehicle.js';
-import { money, recordId, requiredText, skillList, wholeNumber } from './fields.js';
+import { money, partLines, recordId, requiredText, skillList, wholeNumber } from './fields.js';
 
 const vehicleType = z.enum(VEHICLE_TYPES, 'Choose bike or car.');
 
@@ -31,12 +31,10 @@ export const serviceSchema = z.object({
   vehicleType,
   estimateMinutes: wholeNumber(1, 'Enter the minutes it usually takes.'),
   requiredSkills: skillList,
-  parts: z.array(
-    z.object({
-      part: recordId('Choose the part.'),
-      quantity: wholeNumber(1, 'Enter a quantity of 1 or more.'),
-    }),
-  ),
+  parts: partLines({
+    part: recordId('Choose the part.'),
+    quantity: wholeNumber(1, 'Enter a quantity of 1 or more.'),
+  }),
   labourPrice: money,
   active: z.boolean().optional(),
 });

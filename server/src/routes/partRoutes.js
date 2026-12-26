@@ -14,6 +14,12 @@ import { stockIn } from '../services/stock.js';
 export const partRoutes = Router();
 const managerOnly = requireRole(ROLES.MANAGER);
 
+async function refuseWhileInService(part) {
+  if (await Service.exists({ 'parts.part': part._id, active: true })) {
+    throw conflict('IN_USE', 'A service uses this part. Change the service first.');
+  }
+}
+
 // Mechanics need the list to report used parts, but not the prices.
 partRoutes.get('/', async (req, res) => {
   const parts = await Part.find(activeFilter(req.query)).sort({ name: 1 });
@@ -33,14 +39,13 @@ partRoutes.post('/', managerOnly, validate(partSchema), async (req, res) => {
 
 partRoutes.put('/:id', managerOnly, validate(partSchema.partial()), async (req, res) => {
   const part = await findOrFail(Part, req.params.id, 'Part');
+  if (req.body.active === false) await refuseWhileInService(part);
   res.json(await part.set(req.body).save());
 });
 
 partRoutes.delete('/:id', managerOnly, async (req, res) => {
   const part = await findOrFail(Part, req.params.id, 'Part');
-  if (await Service.exists({ 'parts.part': part._id, active: true })) {
-    throw conflict('IN_USE', 'A service uses this part. Change the service first.');
-  }
+  await refuseWhileInService(part);
   const inUse =
     (await Job.exists({ 'parts.part': part._id })) ||
     (await StockMovement.exists({ part: part._id })) ||

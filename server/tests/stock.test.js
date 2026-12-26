@@ -1,7 +1,9 @@
 // Spec test 11 and the other stock rules of section 6.
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { Job } from '../src/models/Job.js';
 import { Part } from '../src/models/Part.js';
 import { StockMovement } from '../src/models/StockMovement.js';
+import { reserveOrWait } from '../src/services/waitingJobs.js';
 import { assign, createGarage, signIn, startDatabase, stopDatabase } from './helpers.js';
 
 let garage;
@@ -64,6 +66,25 @@ describe('reservation', () => {
 });
 
 describe('release and retry', () => {
+  it('does not miss a delivery made while the job was being saved as waiting', async () => {
+    await registerClutch();
+    const existing = await Job.findOne();
+    let attempts = 0;
+    const loadJob = async () => {
+      attempts += 1;
+      // The second attempt saves the job as waiting. A delivery lands just before it does.
+      if (attempts === 2) await Part.updateOne({ _id: garage.clutch._id }, { $inc: { onHand: 1 } });
+      const { jobNumber, createdAt, updatedAt, _id, history, status, parts, ...rest } =
+        existing.toObject();
+      return new Job({ ...rest, jobNumber: 'GF-9999', parts: [{ ...parts[0], reservedQty: 0 }] });
+    };
+
+    const job = await reserveOrWait(loadJob, { now: new Date() });
+
+    expect((await Job.findById(job._id)).status).toBe('READY');
+    expect(await clutchPlate()).toMatchObject({ onHand: 2, reserved: 2 });
+  });
+
   it('gives stock that comes in to the job that has waited longest', async () => {
     await registerClutch();
     const older = (await registerClutch()).body;
@@ -104,6 +125,14 @@ describe('used parts', () => {
     const response = await done(await startedPuncture(), 0);
     expect(response.body.parts[0]).toMatchObject({ usedQty: 0, reservedQty: 0 });
     expect(await patch()).toMatchObject({ onHand: 10, reserved: 0 });
+  });
+
+  it('refuses the same part listed twice', async () => {
+    const id = await startedPuncture();
+    const line = { part: garage.patch.id, usedQty: 1 };
+    const upper = { ...line, part: garage.patch.id.toUpperCase() };
+    const response = await ramesh.post(`/api/jobs/${id}/done`).send({ parts: [line, upper] });
+    expect(response.body.error.fields.parts).toBe('Each part can be listed once.');
   });
 
   it('allows more than reserved only when it is free', async () => {

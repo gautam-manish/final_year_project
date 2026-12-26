@@ -6,8 +6,8 @@ import { Job } from '../models/Job.js';
 import { announceChange } from './changes.js';
 import { quoteJob } from './jobQuote.js';
 import { moveJob, requireStatus } from './jobStatus.js';
-import { releaseParts, reserveOrWait } from './reservation.js';
-import { retryWaitingJobs } from './waitingJobs.js';
+import { releaseParts } from './reservation.js';
+import { reserveOrWait, retryWaitingJobs } from './waitingJobs.js';
 
 export async function loadJob(jobId, session) {
   const job = await Job.findById(jobId).session(session);
