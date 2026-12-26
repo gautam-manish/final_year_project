@@ -34,7 +34,14 @@
     color: var(--color-ink);
     font-size: 15px;
     line-height: 1.45;
+    /* A long word without spaces takes two lines instead of making the page wider. */
+    overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* In a table, "anywhere" would also break short words to make a column narrow. */
+  table {
+    overflow-wrap: break-word;
   }
 
   /* A bill is printed on white paper, without the grey behind the page. */
