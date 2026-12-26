@@ -67,7 +67,11 @@ it('10:45 gives C to Ramesh and the repair to Sita', async () => {
   await press(garage.ramesh, 'done');
   expect(await currentOf(garage.ramesh)).toBe(jobC._id);
   await press(garage.sita, 'done');
-  expect(await currentOf(garage.sita)).toBe(repair._id);
+  // Sita did not do the diagnosis, so her page must tell her what Ramesh found.
+  expect((await workOf(garage.sita)).current).toMatchObject({
+    _id: repair._id,
+    diagnosisNotes: 'The gearbox is worn.',
+  });
   await press(garage.ramesh, 'start');
   await press(garage.sita, 'start');
 });
