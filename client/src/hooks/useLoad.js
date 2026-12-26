@@ -19,7 +19,8 @@ export function useLoad(path, everySeconds = 0) {
       const data = await api.get(path);
       if (isNewest()) setState({ path, data, error: null });
     } catch (error) {
-      if (isNewest()) setState((old) => ({ path, data: isSamePage(old.path, path) ? old.data : null, error }));
+      if (isNewest())
+        setState((old) => ({ path, data: isSamePage(old.path, path) ? old.data : null, error }));
     }
   }, [path]);
 

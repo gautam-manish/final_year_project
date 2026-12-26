@@ -12,7 +12,9 @@ export function SearchBox({ label, onSearch }) {
 
   return (
     <div className="mb-4 w-full max-w-sm">
-      <label htmlFor={id} className="sr-only">Search: {label}</label>
+      <label htmlFor={id} className="sr-only">
+        Search: {label}
+      </label>
       <input
         id={id}
         type="search"

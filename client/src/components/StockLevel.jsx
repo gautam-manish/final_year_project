@@ -8,9 +8,12 @@ export function StockLevel({ part }) {
   const share = Math.min(100, (available / Math.max(1, reorderLevel * 3)) * 100);
 
   return (
-    <span className={`flex items-center gap-2.5 ${color}`}>
-      <span aria-hidden="true" className="relative h-1.5 w-16 bg-line">
-        <span className={`absolute inset-y-0 left-0 ${low ? 'bg-current' : 'bg-edge'}`} style={{ width: `${share}%` }} />
+    <span className={`flex items-baseline gap-2.5 ${color}`}>
+      <span aria-hidden="true" className="relative h-1.5 w-16 self-center bg-line">
+        <span
+          className={`absolute inset-y-0 left-0 ${low ? 'bg-current' : 'bg-edge'}`}
+          style={{ width: `${share}%` }}
+        />
         <span className="absolute -inset-y-0.5 left-1/3 w-px bg-ink" />
       </span>
       {word}

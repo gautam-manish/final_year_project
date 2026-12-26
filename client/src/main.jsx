@@ -6,13 +6,24 @@ import { App } from './App.jsx';
 import { AuthProvider } from './layout/auth.jsx';
 import './index.css';
 
-const TOAST_STYLE = { borderRadius: 4, background: '#1a211e', color: '#fff', boxShadow: 'none' };
+const TOAST_LOOK = {
+  icon: null,
+  style: {
+    borderRadius: 4,
+    background: 'var(--color-ink)',
+    color: 'var(--color-paper)',
+    boxShadow: 'none',
+  },
+  error: { style: { background: 'var(--color-danger)' }, duration: 6000 },
+};
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <AuthProvider><App /></AuthProvider>
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </BrowserRouter>
-    <Toaster position="bottom-center" toastOptions={{ style: TOAST_STYLE }} />
+    <Toaster position="bottom-center" toastOptions={TOAST_LOOK} />
   </StrictMode>,
 );

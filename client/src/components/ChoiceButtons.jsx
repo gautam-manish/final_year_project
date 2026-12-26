@@ -14,7 +14,13 @@ export function ChoiceButtons({ label, choices, value, onChange }) {
               has-focus-visible:outline-offset-2 has-focus-visible:outline-brand
               ${choice === value ? 'border-brand bg-brand-soft font-medium' : 'border-edge bg-paper'}`}
           >
-            <input type="radio" name={name} checked={choice === value} onChange={() => onChange(choice)} className="accent-brand" />
+            <input
+              type="radio"
+              name={name}
+              checked={choice === value}
+              onChange={() => onChange(choice)}
+              className="accent-brand"
+            />
             {words}
           </label>
         ))}

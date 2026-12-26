@@ -6,12 +6,19 @@ import { requiredText } from './fields.js';
 
 const customerSchema = z.object({
   name: requiredText('Write the customer’s name'),
-  phone: z.string().trim().regex(/^\+?[\d -]{7,15}$/, 'Write a phone number, like 9841234567'),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^\+?[\d -]{7,15}$/, 'Write a phone number, like 9841234567'),
   address: z.string().trim().max(200, 'Use at most 200 letters'),
 });
 
 export function CustomerForm({ customer, saveLabel, onSave, onCancel }) {
-  const firstValues = { name: customer?.name ?? '', phone: customer?.phone ?? '', address: customer?.address ?? '' };
+  const firstValues = {
+    name: customer?.name ?? '',
+    phone: customer?.phone ?? '',
+    address: customer?.address ?? '',
+  };
   const form = useForm(customerSchema, firstValues, onSave);
 
   return (

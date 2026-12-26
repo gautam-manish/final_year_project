@@ -26,7 +26,9 @@ export function Dialog({ title, onClose, children, wide = false }) {
       aria-labelledby={titleId}
       className={`m-auto w-[calc(100%-2rem)] rounded bg-paper p-6 text-ink shadow-xl ${wide ? 'max-w-2xl' : 'max-w-md'}`}
     >
-      <h2 id={titleId} className="mb-5 text-xl font-semibold">{title}</h2>
+      <h2 id={titleId} className="mb-5 text-xl font-semibold">
+        {title}
+      </h2>
       {children}
     </dialog>
   );

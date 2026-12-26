@@ -28,7 +28,12 @@ const MOVEMENT_COLUMNS = [
   { title: 'Quantity', right: true, cell: (movement) => withSign(movement.change) },
   {
     title: 'Job',
-    cell: (movement) => movement.job && <Link to={`/jobs/${movement.job._id}`} className="link">{movement.job.jobNumber}</Link>,
+    cell: (movement) =>
+      movement.job && (
+        <Link to={`/jobs/${movement.job._id}`} className="link">
+          {movement.job.jobNumber}
+        </Link>
+      ),
   },
   { title: 'By', office: true, cell: (movement) => movement.user?.name },
 ];
@@ -73,9 +78,13 @@ function Part({ part, reload }) {
   return (
     <>
       <PageHeader title={part.name} back={{ to: '/parts', label: 'Parts' }}>
-        <Button look="danger" onClick={() => setOpen('remove')}>Remove</Button>
+        <Button look="danger" onClick={() => setOpen('remove')}>
+          Remove
+        </Button>
         <Button onClick={() => setOpen('edit')}>Edit part</Button>
-        <Button look="main" onClick={() => setOpen('stock in')}>Add stock</Button>
+        <Button look="main" onClick={() => setOpen('stock in')}>
+          Add stock
+        </Button>
       </PageHeader>
       <Facts
         facts={[
@@ -92,7 +101,12 @@ function Part({ part, reload }) {
       <h2 className="mt-8 mb-3 text-lg font-semibold">Movements</h2>
       <Loaded from={movements}>
         {({ items }) => (
-          <Table label="Movements" columns={MOVEMENT_COLUMNS} rows={items} empty="Nothing has come in or gone out yet." />
+          <Table
+            label="Movements"
+            columns={MOVEMENT_COLUMNS}
+            rows={items}
+            empty="Nothing has come in or gone out yet."
+          />
         )}
       </Loaded>
 
@@ -107,7 +121,12 @@ function Part({ part, reload }) {
         </Dialog>
       )}
       {open === 'remove' && (
-        <ConfirmDialog title={`Remove ${part.name}?`} confirmLabel="Remove part" onConfirm={removePart} onClose={close}>
+        <ConfirmDialog
+          title={`Remove ${part.name}?`}
+          confirmLabel="Remove part"
+          onConfirm={removePart}
+          onClose={close}
+        >
           <p>It leaves the parts list. Old jobs and bills still show it.</p>
         </ConfirmDialog>
       )}

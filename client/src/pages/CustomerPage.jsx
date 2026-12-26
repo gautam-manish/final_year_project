@@ -17,7 +17,11 @@ import { useLoad } from '../hooks/useLoad.js';
 export function CustomerPage() {
   const { id } = useParams();
   const customer = useLoad(`/customers/${id}`);
-  return <Loaded from={customer}>{(data) => <Customer customer={data} reload={customer.reload} />}</Loaded>;
+  return (
+    <Loaded from={customer}>
+      {(data) => <Customer customer={data} reload={customer.reload} />}
+    </Loaded>
+  );
 }
 
 // `open` says which dialog is open: 'customer', 'remove', 'new vehicle' or a vehicle to change.
@@ -55,36 +59,66 @@ function Customer({ customer, reload }) {
     {
       title: 'Change',
       right: true,
-      cell: (vehicle) => <button type="button" className="link" onClick={() => setOpen(vehicle)}>Edit</button>,
+      cell: (vehicle) => (
+        <button type="button" className="link" onClick={() => setOpen(vehicle)}>
+          Edit
+        </button>
+      ),
     },
   ];
 
   return (
     <>
-      <PageHeader title={customer.name} back={{ to: '/customers', label: 'Customers' }} note={[customer.phone, customer.address].filter(Boolean).join(', ')}>
+      <PageHeader
+        title={customer.name}
+        back={{ to: '/customers', label: 'Customers' }}
+        note={[customer.phone, customer.address].filter(Boolean).join(', ')}
+      >
         <Button onClick={() => setOpen('customer')}>Edit customer</Button>
-        <Button look="danger" onClick={() => setOpen('remove')}>Remove</Button>
+        <Button look="danger" onClick={() => setOpen('remove')}>
+          Remove
+        </Button>
       </PageHeader>
 
       <div className="mt-8 mb-3 flex items-end justify-between">
         <h2 className="text-lg font-semibold">Vehicles</h2>
         <Button onClick={() => setOpen('new vehicle')}>Add vehicle</Button>
       </div>
-      <Table label="Vehicles" columns={columns} rows={customer.vehicles} empty="No vehicle yet. A job needs one." />
+      <Table
+        label="Vehicles"
+        columns={columns}
+        rows={customer.vehicles}
+        empty="No vehicle yet. A job needs one."
+      />
 
       {open === 'customer' && (
         <Dialog title="Edit customer" onClose={close}>
-          <CustomerForm customer={customer} saveLabel="Save customer" onSave={saveCustomer} onCancel={close} />
+          <CustomerForm
+            customer={customer}
+            saveLabel="Save customer"
+            onSave={saveCustomer}
+            onCancel={close}
+          />
         </Dialog>
       )}
       {open === 'remove' && (
-        <ConfirmDialog title={`Remove ${customer.name}?`} confirmLabel="Remove customer" onConfirm={removeCustomer} onClose={close}>
+        <ConfirmDialog
+          title={`Remove ${customer.name}?`}
+          confirmLabel="Remove customer"
+          onConfirm={removeCustomer}
+          onClose={close}
+        >
           <p>They leave the customer list. Old jobs and bills still show the name.</p>
         </ConfirmDialog>
       )}
       {(open === 'new vehicle' || open?._id) && (
         <Dialog title={open._id ? 'Edit vehicle' : 'Add vehicle'} onClose={close}>
-          <VehicleForm vehicle={open._id ? open : null} saveLabel="Save vehicle" onSave={saveVehicle} onCancel={close} />
+          <VehicleForm
+            vehicle={open._id ? open : null}
+            saveLabel="Save vehicle"
+            onSave={saveVehicle}
+            onCancel={close}
+          />
         </Dialog>
       )}
     </>

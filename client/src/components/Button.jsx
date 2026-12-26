@@ -12,11 +12,24 @@ const SIZES = {
 };
 
 // A button, or a link that looks like one when `to` is given.
-export function Button({ look = 'plain', size = 'normal', busy = false, to, className = '', children, ...rest }) {
+export function Button({
+  look = 'plain',
+  size = 'normal',
+  busy = false,
+  to,
+  className = '',
+  children,
+  ...rest
+}) {
   const classes = `inline-flex items-center justify-center rounded border text-center font-medium
     disabled:cursor-not-allowed disabled:opacity-60 ${LOOKS[look]} ${SIZES[size]} ${className}`;
 
-  if (to) return <Link to={to} className={classes} {...rest}>{children}</Link>;
+  if (to)
+    return (
+      <Link to={to} className={classes} {...rest}>
+        {children}
+      </Link>
+    );
   return (
     <button type="button" className={classes} {...rest} disabled={busy || rest.disabled}>
       {busy ? 'Please wait…' : children}

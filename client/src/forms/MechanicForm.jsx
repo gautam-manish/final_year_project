@@ -9,7 +9,11 @@ const newPassword = z.string().min(8, PASSWORD_RULE).max(72, 'Use at most 72 let
 
 // "General, engine" becomes ['general', 'engine'].
 function splitWords(text) {
-  return text.toLowerCase().split(',').map((word) => word.trim()).filter(Boolean);
+  return text
+    .toLowerCase()
+    .split(',')
+    .map((word) => word.trim())
+    .filter(Boolean);
 }
 
 const newMechanicSchema = z.object({
@@ -38,7 +42,13 @@ export function MechanicForm({ mechanic, saveLabel, onSave, onCancel }) {
     <form onSubmit={form.submit} noValidate>
       <div className="space-y-4">
         <Field label="Name" autoComplete="off" {...form.bind('name')} />
-        <Field label="Email" type="email" hint="Used to sign in" autoComplete="off" {...form.bind('email')} />
+        <Field
+          label="Email"
+          type="email"
+          hint="Used to sign in"
+          autoComplete="off"
+          {...form.bind('email')}
+        />
         <Field
           label={mechanic ? 'New password' : 'Password'}
           type="password"

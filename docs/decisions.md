@@ -92,4 +92,13 @@ Where the project differs from [the specification](spec.md), or fills a gap in i
   the others. The button promises what is always true: it leaves the list.
 - **Office lists drop columns on a phone.** The spec asks only the mechanic's pages to work there,
   but a manager sometimes looks something up on a phone.
-- **A page for all jobs.** The spec has no screen to find a finished job again, for example for its bill.
+- **Pages for all jobs and all bills.** The spec has no screen to find a finished job again, or to
+  see who still has to pay.
+- **"Why this order?" is a page of its own.** The decision log needs room for the jobs that were
+  compared, and a page has an address that can be opened directly.
+- **The score on the queue page is the one of this minute, the order is the expected one.** A short
+  job may stand above one with a higher score, because it will have gained more when a mechanic is
+  free. A line under the table says so.
+- **The question to pause takes the whole page of the mechanic.** A customer waits for the answer,
+  and big buttons cannot be missed or hit by mistake.
+- **"Utilisation" has no bar chart.** It is the same for all four algorithms, so bars would show nothing.

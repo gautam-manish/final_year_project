@@ -1,9 +1,23 @@
 // Every date and time is shown in the garage's own time, wherever the browser is.
 const GARAGE_TIME = { timeZone: 'Asia/Kathmandu' };
 
-const timeFormat = new Intl.DateTimeFormat('en-GB', { ...GARAGE_TIME, hour: '2-digit', minute: '2-digit' });
-const dayFormat = new Intl.DateTimeFormat('en-GB', { ...GARAGE_TIME, weekday: 'short', day: 'numeric', month: 'short' });
-const dateFormat = new Intl.DateTimeFormat('en-GB', { ...GARAGE_TIME, day: 'numeric', month: 'short', year: 'numeric' });
+const timeFormat = new Intl.DateTimeFormat('en-GB', {
+  ...GARAGE_TIME,
+  hour: '2-digit',
+  minute: '2-digit',
+});
+const dayFormat = new Intl.DateTimeFormat('en-GB', {
+  ...GARAGE_TIME,
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+});
+const dateFormat = new Intl.DateTimeFormat('en-GB', {
+  ...GARAGE_TIME,
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
 const wholeRupees = new Intl.NumberFormat('en-IN');
 const rupeesAndPaisa = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2 });
 
@@ -43,6 +57,11 @@ export function formatMoney(paisa) {
   const format = paisa % 100 === 0 ? wholeRupees : rupeesAndPaisa;
   // A no-break space keeps "Rs" and the amount on one line.
   return `Rs\u00a0${format.format(paisa / 100)}`;
+}
+
+// On a bill every amount has its paisa, so that the column lines up: "Rs 1,250.00".
+export function formatBillAmount(paisa) {
+  return `Rs\u00a0${rupeesAndPaisa.format(paisa / 100)}`;
 }
 
 export const VEHICLE_TYPES = { BIKE: 'Bike', CAR: 'Car' };

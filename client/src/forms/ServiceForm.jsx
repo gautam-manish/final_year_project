@@ -25,9 +25,18 @@ export function ServiceForm({ service, parts, skills, saveLabel, onSave, onCance
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name" autoComplete="off" {...form.bind('name')} />
         <Field label="Vehicle" as="select" {...form.bind('vehicleType')}>
-          {Object.entries(VEHICLE_TYPES).map(([type, word]) => <option key={type} value={type}>{word}</option>)}
+          {Object.entries(VEHICLE_TYPES).map(([type, word]) => (
+            <option key={type} value={type}>
+              {word}
+            </option>
+          ))}
         </Field>
-        <Field label="Estimated time" unit="minutes" inputMode="numeric" {...form.bind('estimateMinutes')} />
+        <Field
+          label="Estimated time"
+          unit="minutes"
+          inputMode="numeric"
+          {...form.bind('estimateMinutes')}
+        />
         <Field label="Labour price" before="Rs" inputMode="decimal" {...form.bind('labourPrice')} />
       </div>
       <div className="mt-5 space-y-5">
